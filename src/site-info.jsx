@@ -1,14 +1,14 @@
 export const infoPages = {
   '/about': {
     heading: 'About MakePaperFast',
-    title: 'About MakePaperFast | Why I Made This Graph Paper Generator',
-    description: 'Why I built MakePaperFast: a clean workspace for making printable paper, with live previews and fine control over grid spacing, margins, and line styles.',
-    intro: 'MakePaperFast is a free printable paper generator. Open it and there’s already a sheet of graph paper on your desk, ready to adjust or print.',
+    title: 'About MakePaperFast | Free Printable Paper Templates and Generator',
+    description: 'Download free printable paper templates or customize graph, lined, dot grid, handwriting, and music staff paper with live previews.',
+    intro: 'MakePaperFast provides free printable paper templates and a paper generator. Download a preset PDF or customize a sheet before downloading. No account is required.',
     sections: [
-      ['Why I made this graph paper generator', 'The graph paper generators I tried reminded me of the early web. Even choosing a grid size felt like filling out a form. I wanted the freedom to fine-tune every sheet and the ease of picking up a piece of paper that’s already on my desk.'],
-      ['The paper is the interface', 'I wanted a clean workspace where the sheet gets most of the screen. A small toolbar sits below it. Choose a wider grid and the squares grow in front of you. Lighten the lines and you can judge their color against the page. When it looks right, that’s the sheet you download.'],
-      ['As much control as you need', 'The default sheet is ready to print. For a scale drawing, you might want four squares per inch, a bold line every four squares, and pale gray lines so your pencil marks stand out. Open just the settings you need, then close them to see the whole sheet again.'],
-      ['From screen to paper', 'Download a PDF with the number of copies you need, print directly from your browser, or export one sheet as an editable SVG. To keep the measurements you chose, print the PDF at Actual Size or 100%.'],
+      ['Printable paper templates', 'The template pages offer graph paper, college ruled paper, A5 dot grid paper, piano sheet music, and coordinate planes. Each page includes a preview, available paper sizes, PDF download links, and printing instructions.'],
+      ['Paper generator with live preview', 'The generator displays a preview of your sheet as you change its settings. Adjust grid spacing, paper size, margins, line colors, and other options for the selected paper type.'],
+      ['Custom paper settings', 'For example, a quarter-inch grid has four squares per inch. Add a bold line every four squares to mark one-inch blocks, or change the line color to leave pencil marks easier to read.'],
+      ['PDF downloads and printing', 'Download a preset PDF from a template page. In the generator, choose a page count for your PDF, print from your browser, or export a single sheet as SVG. Print at Actual Size or 100% to preserve the dimensions.'],
     ],
   },
   '/privacy': {
@@ -18,7 +18,7 @@ export const infoPages = {
     intro: 'You can use the paper generators without an account. Here is what happens to your settings when you make, download, or share a sheet.',
     sections: [
       ['Settings saved in your browser', 'MakePaperFast uses local storage to remember your paper settings and saved colors on this device. You can remove those preferences by clearing the site data for MakePaperFast.com in your browser settings.'],
-      ['Downloads and printing', 'Your browser creates the PDF or SVG on your device. Downloaded copies stay wherever you save them. Clearing site data does not delete those files.'],
+      ['Downloads and printing', 'The generator creates custom PDF and SVG files in your browser. Template download links request a preset PDF from the website. Downloaded copies stay wherever you save them. Clearing site data does not delete those files.'],
       ['Settings in links', 'As you customize a sheet, its settings become part of the page address. This can include handwriting practice text or a custom music part name. Anyone you give that link to can see those settings. Opening or reloading the address also sends it to the website.'],
       ['Hosting and request logs', 'MakePaperFast runs on Cloudflare. Cloudflare processes requests to deliver the site, and request logs can include the requested URL and technical details used to diagnose errors.'],
     ],

@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --local-upstream localhost",
     "build": "wrangler deploy --dry-run",
     "build:assets": "esbuild src/client.jsx --bundle --jsx=automatic --minify --outfile=dist/app.js && tailwindcss -i src/styles.css -o dist/styles.css --minify && cp src/practice-font/OFL.txt dist/practice-font-license.txt && cp src/music-symbols/OFL.txt dist/music-symbol-license.txt",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "test:seo": "esbuild tests/seo.test.js --bundle --platform=node --packages=external --format=esm --outfile=node_modules/.cache/makepaperfast/seo-test.mjs && node node_modules/.cache/makepaperfast/seo-test.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

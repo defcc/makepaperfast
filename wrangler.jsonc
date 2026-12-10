@@ -2,7 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "makepaperfast",
   "workers_dev": true,
-  "routes": [{ "pattern": "makepaperfast.com", "custom_domain": true }],
+  "routes": [{ "pattern": "makepaperfast.com", "custom_domain": true }, { "pattern": "www.makepaperfast.com", "custom_domain": true }],
   "main": "src/worker.jsx",
   "compatibility_date": "2026-08-01",
   "assets": { "directory": "./dist" },

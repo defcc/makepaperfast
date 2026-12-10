@@ -8,9 +8,9 @@ export const CATEGORIES = [
 ];
 
 export const PAPER_TYPES = {
-  graph: { name: 'Graph paper', short: 'Graph Paper', category: 'grid', description: 'Square grids, just the way you need them.', spacingLabel: 'Grid spacing', spacing: 5, controls: ['spacing', 'majorEvery'], more: [] },
+  graph: { name: 'Graph paper', short: 'Graph Paper', category: 'grid', description: 'Create square graph paper with custom grid spacing, bold lines, colors, and margins.', spacingLabel: 'Grid spacing', spacing: 5, controls: ['spacing', 'majorEvery'], more: [] },
   dot: { name: 'Dot grid paper', short: 'Dot grid', category: 'grid', description: 'Make a square or triangular dot grid with your choice of spacing and dot diameter.', spacingLabel: 'Dot spacing', spacing: 5, controls: ['dotLayout', 'spacing', 'dotSize'], more: [] },
-  isometric: { name: 'Isometric paper', short: 'Isometric', category: 'grid', description: 'Equilateral guides for drawing in three dimensions.', spacingLabel: 'Triangle side', spacing: 8, controls: ['spacing', 'isoStyle', 'isoOrientation'], more: ['dotSize'] },
+  isometric: { name: 'Isometric paper', short: 'Isometric', category: 'grid', description: 'Create isometric paper with triangular lines or dots for 3D sketches.', spacingLabel: 'Triangle side', spacing: 8, controls: ['spacing', 'isoStyle', 'isoOrientation'], more: ['dotSize'] },
   hex: { name: 'Hexagonal graph paper', short: 'Hex grid', category: 'grid', description: 'Print honeycomb grids for chemistry, maps and quilt designs. Set a hexagon side length or flat-to-flat distance.', spacingLabel: 'Hex size', spacing: 5, controls: ['spacing', 'hexOrientation', 'hexLabels'], more: [] },
   coordinate: { name: 'Coordinate paper', short: 'Coordinate', category: 'grid', description: 'Set the range, quadrants, and labels for your graph.', spacingLabel: 'Grid spacing', spacing: 5, controls: ['quadrants', 'axisRange', 'showNumbers'], more: ['majorEvery'] },
   lined: { name: 'Lined paper', short: 'Lined', category: 'writing', description: 'Print narrow, college, or wide ruled sheets with custom margins and line styles.', spacingLabel: 'Line spacing', spacing: 25.4 * 9 / 32, controls: ['spacing', 'ruleMargin'], more: [] },

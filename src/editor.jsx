@@ -150,7 +150,7 @@ export function Editor({ url }) {
     const href = new URL(sharePath(paper), location.origin).href;
     try {
       await navigator.clipboard.writeText(href);
-      notify('Link copied, settings and all.');
+      notify('Link copied with your paper settings.');
     } catch {
       updateAddress(paper);
       notify('Copy the address from your browser to share these settings.');
@@ -221,7 +221,7 @@ export function Editor({ url }) {
                 <circle cx="8" cy="8" r="5.8" stroke="currentColor" strokeWidth="1.1" />
                 <path d="M8 7v4M8 4.8v.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
               </svg>
-              <span className="max-[541px]:hidden">Made to print. At 100% scale.</span>
+              <span className="max-[541px]:hidden">Print at 100% scale.</span>
               <span className="hidden whitespace-nowrap max-[541px]:inline">Print tips</span>
             </button>
             <a

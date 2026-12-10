@@ -93,7 +93,7 @@ const guides = {
   },
   handwriting: {
     heading: 'Printable Handwriting Paper Generator',
-    intro: 'Handwriting practice paper gives letters a place to sit and a height to aim for. Make blank practice rows for print or cursive, with room below each baseline for the tails of letters such as g and y.',
+    intro: 'Handwriting practice paper uses horizontal guides to mark the baseline and letter height. Make blank practice rows for print or cursive, with room below each baseline for the tails of letters such as g and y.',
     featuresHeading: 'What can you customize on handwriting paper?',
     features: [
       ['Practice ruling', 'Two-line rows mark the midline and baseline. Three-line rows add a top line for tall letters such as b and h. Four-line rows also mark how far the tails of letters such as g and y extend below the baseline.'],
@@ -214,7 +214,7 @@ const guides = {
   },
   calligraphy: {
     heading: 'Free Calligraphy Guide Sheet Generator',
-    intro: 'A calligraphy guide sheet gives you a baseline for the letters to sit on, a waistline for their lowercase bodies, and slant lines to follow with the pen. Print a sheet to write on or place it beneath translucent practice paper.',
+    intro: 'A calligraphy guide sheet marks the baseline, lowercase letter height, and writing slant. Print a sheet to write on or place it beneath translucent practice paper.',
     featuresHeading: 'What can you customize on your writing guides?',
     features: [
       ['Letter heights and proportions', 'Choose a ratio and set the x-height in millimeters. With a 5 mm x-height and a 2:1:2 ratio, the ascender, body and descender are 10, 5 and 10 mm tall. For a broad-edge pen, choose Custom, enter the nib width and set how many nib widths each zone occupies.'],
@@ -270,7 +270,7 @@ export function PaperGuide({ type, currentType }) {
         <GuideList heading={guide.featuresHeading ?? `What features does our ${generatorName} generator support?`} items={guide.features} />
         {guide.useCases && <GuideList heading={`What can you use ${generatorName} for?`} items={guide.useCases} />}
         <section>
-          <h2 className={headingStyle}>Have questions?</h2>
+          <h2 className={headingStyle}>Frequently asked questions</h2>
           <div className="mt-4 divide-y divide-[#dfe5d8] border-y border-[#dfe5d8]">
             {guide.faq.map(([question, answer]) => (
               <details key={question}>

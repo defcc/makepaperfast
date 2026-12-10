@@ -1,3 +1,4 @@
+import { paperTemplates } from './paper-templates.js';
 import { CATEGORIES, PAPER_TYPES } from './paper-catalog.js';
 import { paths } from './paper-state.js';
 
@@ -17,10 +18,14 @@ export function SiteFooter({ pathname }) {
             </div>
           ))}
         </nav>
+        <nav aria-label="Popular templates" className="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted">
+          <a href="/templates" className="font-semibold text-ink hover:underline">All paper templates</a>
+          {Object.entries(paperTemplates).map(([path, template]) => <a key={path} href={path} aria-current={pathname === path ? 'page' : undefined} className="hover:text-ink hover:underline">{template.name}</a>)}
+        </nav>
         <div className="flex flex-col items-start gap-1 border-t border-[#dfe5d8] pt-5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-5">
           <a href="/" className="text-lg font-semibold tracking-tight hover:underline">MakePaperFast.com</a>
           <p className="text-sm leading-relaxed text-muted">
-            A free graph paper generator. Make your own printable grid in seconds.
+            Free printable paper templates and custom PDF generators.
           </p>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 text-[13px] text-muted">

@@ -1,6 +1,9 @@
+import { templateFor } from './paper-templates.js';
 import { PAPER_TYPES } from './paper-catalog.js';
 
-export function pageMeta(type) {
+export function pageMeta(type, pathname) {
+  const template = templateFor(pathname);
+  if (template) return template;
   const info = PAPER_TYPES[type];
   if (!info) {
     return {
@@ -10,7 +13,7 @@ export function pageMeta(type) {
   }
   const paperName = info.name.replace(/\b[a-z]/g, letter => letter.toUpperCase());
   return {
-    title: `Modern ${paperName} Generator — Free Printable PDF in Seconds`,
+    title: `${paperName} Generator – Free Printable PDF`,
     description: `${info.description} Choose a paper size from A5 to a 24 × 36 inch poster and download your ${info.name.toLowerCase()} as a free printable PDF.`,
   };
 }

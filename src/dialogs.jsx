@@ -36,7 +36,7 @@ export function PrintTips({ tips }) {
         </svg>
       </button>
       <PaperIcon className="mb-[21px] block h-[46px] w-[35px] text-[#8ca77b]" type="graph" />
-      <h2 id="print-title" className="mb-4 text-[23px] leading-tight font-[550] tracking-[-.65px] max-[901px]:text-[22px]">A good page, at the right size.</h2>
+      <h2 id="print-title" className="mb-4 text-[23px] leading-tight font-[550] tracking-[-.65px] max-[901px]:text-[22px]">How to print at the correct size</h2>
       <p className="mb-[13px] text-xs leading-[1.8] text-[#7d8d71]">
         Download the PDF, match your printer’s paper size, and choose <strong className="font-[550] text-[#4d6941]">100% or Actual Size</strong>{' '}
         in the print dialog.

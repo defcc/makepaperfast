@@ -1,0 +1,85 @@
+// Curated search landing pages; arbitrary editor settings remain query parameters.
+export const paperTemplates = {
+  '/5mm-graph-paper': {
+    type: 'graph', name: '5 mm Graph Paper', short: '5 mm grid',
+    title: '5mm Graph Paper – Free Printable PDF, A4 & Letter',
+    description: 'Download free 5mm graph paper PDFs in A4 or US Letter. Each square measures 5 mm when printed at 100% scale.',
+    settings: { size: 'a4', spacing: 5, spacingUnit: 'mm' },
+    intro: 'Start with a 5 mm square grid on A4 paper. Two squares measure one centimeter, making this sheet useful for math exercises, small diagrams, and pixel art. Download the US Letter version if that is the paper in your printer.',
+    details: [
+      ['Check the scale', 'Print at Actual Size or 100%. Ten squares should measure 50 mm from line center to line center. Disable Fit to page if the measurement is smaller.'],
+      ['Mark centimeter blocks', 'Choose bold lines every two squares for 1 cm blocks, or every ten squares to count a cross-stitch chart in groups of ten.'],
+      ['Keep the grid readable', 'Use a light grid for pencil work or choose a darker line color for photocopies. Changing the sheet size preserves the 5 mm spacing.'],
+    ],
+    faq: [['Is 5 mm the same as five squares per inch?', 'No. Five squares per inch means a 5.08 mm grid. This template uses exactly 5 mm; for an inch-based grid, change Grid spacing to inches and choose 1/5.']],
+  },
+  '/quarter-inch-graph-paper': {
+    type: 'graph', name: '1/4 Inch Graph Paper', short: '¼ inch grid',
+    title: '1/4 Inch Graph Paper – Free Printable PDF',
+    description: 'Download quarter-inch graph paper PDFs with four squares per inch. Available in US Letter and A4.',
+    settings: { size: 'letter', spacing: 6.35, spacingUnit: 'in' },
+    intro: 'This quarter-inch grid has four squares per inch and is available in US Letter and A4. Use it for arithmetic, scale drawings, or a room layout. Each square measures 6.35 mm on a print made at 100% scale.',
+    details: [
+      ['Draw a room to scale', 'If one square represents one foot, a 12-by-10-foot room occupies 12 by 10 squares. Write the scale on your drawing before adding furniture.'],
+      ['Make one-inch blocks', 'Set Bold grid lines to every four squares. Each bold block then measures one inch on the printed sheet.'],
+      ['Print on A4', 'Select A4 without changing the spacing. Match your printer paper to the PDF and print at Actual Size; four squares should measure exactly one inch.'],
+    ],
+    faq: [['Is this the same as 5 mm graph paper?', 'No. A quarter-inch square is 6.35 mm wide, so it is larger than a 5 mm square. Use the 5 mm template when an assignment specifies metric graph paper.']],
+  },
+  '/college-ruled-paper': {
+    type: 'lined', name: 'College Ruled Paper', short: 'College ruled',
+    title: 'College Ruled Paper – Free Printable PDF, Letter & A4',
+    description: 'Download free college ruled paper with 9/32-inch line spacing and a left margin. Print US Letter or A4 sheets for class notes and binder refills.',
+    settings: { size: 'letter', spacing: 25.4 * 9 / 32, spacingUnit: 'in', ruleMargin: 32 },
+    intro: 'Make notebook paper with 9/32-inch ruling, approximately 7.14 mm between lines. The US Letter download uses notebook-sized paper with a left margin guide and space for a heading. Download a single sheet, then print as many copies as you need.',
+    details: [
+      ['Choose ruling for your handwriting', 'College ruling fits more writing than 11/32-inch wide ruling. For larger handwriting, change Line spacing to Wide ruled in the editor.'],
+      ['Leave space for your binder', 'The left guide marks where writing begins. Adjust the page margin separately if you need to keep the horizontal lines clear of punched holes.'],
+      ['Match your notebook', 'Measure ten line gaps in your notebook. College ruling spans about 71.44 mm across ten gaps. Print a test sheet at 100% before making a full set.'],
+    ],
+    faq: [['Can I remove the red margin line?', 'Yes. Open Margin lines and turn off the left margin guide. You can also change its position and color while keeping the college ruling.']],
+  },
+  '/a5-dot-grid-paper': {
+    type: 'dot', name: 'A5 Dot Grid Paper', short: 'A5 dot grid',
+    title: 'A5 Dot Grid Paper – Free 5mm Printable PDF',
+    description: 'Download a free A5 dot grid PDF for journals and planner refills. The sheet measures 148 × 210 mm with dots spaced 5 mm apart.',
+    settings: { size: 'a5', spacing: 5, spacingUnit: 'mm', dotLayout: 'square', dotSize: 0.35 },
+    intro: 'This journal insert starts with a 5 mm square dot grid on an A5 sheet measuring 148 × 210 mm. The small dots guide handwriting and boxes without surrounding every entry with solid lines.',
+    details: [
+      ['Plan a weekly spread', 'Sketch your columns before adding labels. Seven columns four gaps wide need 140 mm, so use a two-page spread or narrower columns when leaving binding margins on A5.'],
+      ['Fit your binder', 'Measure the paper in your planner first: not every small planner uses A5. Adjust the margin to keep the dots outside the punched area.'],
+      ['Print at the correct size', 'For a direct A5 print, choose A5 in the printer and use Actual Size. If printing on a larger sheet, keep 100% scale and trim to 148 × 210 mm.'],
+    ],
+    faq: [['Can I make the dots darker or further apart?', 'Yes. Change Dot color, Dot diameter, or Dot spacing in the editor. A 6 mm or 7 mm spacing leaves more room for larger handwriting.']],
+  },
+  '/blank-piano-sheet-music': {
+    type: 'music', name: 'Blank Piano Sheet Music', short: 'Piano manuscript',
+    title: 'Blank Piano Sheet Music – Free Printable Grand Staff PDF',
+    description: 'Download free blank piano sheet music PDFs with paired treble and bass staves. Available in A4 and US Letter.',
+    settings: { size: 'a4', musicTemplate: 'piano', color: '#000000' },
+    intro: 'Start with a piano grand staff: a treble staff for the right hand and a bass staff for the left, joined by a brace. This blank manuscript is ready for composing, copying a short exercise, or writing down a melody and accompaniment.',
+    details: [
+      ['Leave room for notes', 'Increase the staff line spacing for younger students or handwritten ledger lines. Larger staves reduce the number of complete systems that fit on a sheet.'],
+      ['Set up an exercise', 'Use the music controls to add a key signature or time signature. Leave the notation blank when you want students to write those details themselves.'],
+      ['Use the preview before printing', 'Choose A4 or US Letter to match your printer. Check that the desired systems fit, then download the PDF and print at 100%.'],
+    ],
+    faq: [['Can I print plain staves without piano clefs?', 'Yes. Open the staff layout controls and choose Blank staff, or edit individual staves to remove their clefs. The music staff generator also supports choir, guitar TAB, and percussion layouts.']],
+  },
+  '/coordinate-plane-10': {
+    type: 'coordinate', name: 'Coordinate Plane −10 to 10', short: '−10 to 10 plane',
+    title: 'Coordinate Plane −10 to 10 – Free Printable PDF',
+    description: 'Download a free coordinate plane PDF with numbered axes from -10 to 10. Includes all four quadrants in A4 or US Letter.',
+    settings: { size: 'a4', quadrants: 'four', xMin: -10, axisRange: 10, yMin: -10, yRange: 10, showNumbers: true, labelEvery: 1 },
+    intro: 'Print a Cartesian coordinate plane with both axes running from −10 to 10. All four quadrants are visible, with one grid interval per unit. Use this numbered template for plotting points. To create a labeling exercise, open the generator and turn off axis numbers.',
+    details: [
+      ['Practice ordered pairs', 'Start at the origin. For (3, −2), move three units right and two units down. Plot points in all four quadrants to practice positive and negative coordinates.'],
+      ['Draw a simple function', 'Choose x values, calculate the matching y values, and plot each point. Keep both coordinates between −10 and 10 so the points fit this template.'],
+      ['Create a blank-axis worksheet', 'Turn Axis numbers off to leave room for students to label the scale. Change the axis range in the editor when your lesson needs a larger or smaller plane.'],
+    ],
+    faq: [['Does switching from A4 to Letter change the coordinate range?', 'No. The axes remain −10 to 10. The generator fits the drawing to the sheet; print at 100% for the scale shown in your PDF.']],
+  },
+};
+
+export function templateFor(pathname) {
+  return Object.hasOwn(paperTemplates, pathname) ? paperTemplates[pathname] : undefined;
+}
