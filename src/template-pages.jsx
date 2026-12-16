@@ -2,6 +2,7 @@ import { paperTemplates, templateFor } from './paper-templates.js';
 import { templateSizes, templateFile, customizeTemplate, templatePaper } from './template-data.js';
 import { PAPER_SIZES, getMusicLayout, getPageCount, getChineseLayout } from './paper-engine.js';
 import { pinyin } from 'pinyin-pro';
+import { spacingText } from './spacing.js';
 
 export const templatesMeta = {
   title: 'Free Printable Paper Templates – PDF Downloads | MakePaperFast',
@@ -77,7 +78,9 @@ export function TemplatePage({ path }) {
   const specification = template.type === 'music' ? `${getMusicLayout(paper).count} grand-staff systems`
     : template.type === 'chinese' ? `${getChineseLayout(paper).characters.length} characters · Large Tian zi ge`
     : template.type === 'coordinate' ? 'Both axes: −10 to 10'
-    : template.type === 'lined' ? '9/32 inch (7.14 mm) ruling'
+    : template.type === 'lined' ? (paper.spacingUnit === 'in'
+      ? `${spacingText(paper.spacing, 'in')} inch (${paper.spacing.toFixed(2)} mm) ruling`
+      : `${paper.spacing} mm ruling`)
     : template.type === 'graph' && paper.spacing === 6.35 ? '¼ inch · 4 squares per inch' : `${paper.spacing} mm ${template.type === 'dot' ? 'dot spacing' : 'squares'}`;
   return <><TemplateHeader /><main className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
     <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 py-6 text-xs text-muted"><a href="/templates" className="hover:underline">Paper templates</a><span aria-hidden="true">/</span><span aria-current="page">{template.name}</span></nav>

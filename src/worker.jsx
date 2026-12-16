@@ -12,6 +12,28 @@ import { pageMeta } from './page-meta.js';
 import { hasType, paths, pageType } from './paper-state.js';
 
 const siteOrigin = 'https://makepaperfast.com';
+const measurementId = 'G-X162KCMSE4';
+
+function Analytics() {
+  // Paper settings live in the query string. Keep history-based page views
+  // disabled in the GA4 stream so editing a sheet doesn't count as navigation.
+  return (
+    <>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`} />
+      <script>{`
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '${measurementId}', {
+          page_location: location.origin + location.pathname,
+          page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false
+        });
+      `}</script>
+    </>
+  );
+}
 
 const favicon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='8' y='4' width='25' height='32' rx='4' fill='%232a302c'/%3E%3Cpath d='M14 13h13M14 20h13M14 27h8' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E";
@@ -32,6 +54,7 @@ function Document({ url, type, info }) {
         <link rel="canonical" href={siteOrigin + url.pathname} />
         <link rel="icon" href={favicon} />
         <link rel="stylesheet" href="/styles.css" />
+        {url.origin === siteOrigin && <Analytics />}
       </head>
       <body>
         {templateIndex ? <TemplateIndex /> : template ? <TemplatePage path={url.pathname} /> : info ? <SiteInfo page={info} /> : <div id="editor">

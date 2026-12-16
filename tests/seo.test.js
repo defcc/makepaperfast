@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
 import worker from '../src/worker.jsx';
 import { paperTemplates } from '../src/paper-templates.js';
 import { templatePaper, templateSizes, templateFile, customizeTemplate } from '../src/template-data.js';
@@ -9,6 +10,29 @@ import { chineseTopics, chineseTopicPath } from '../src/chinese-topics.js';
 
 const origin = 'https://makepaperfast.com';
 const request = (path, method = 'GET') => worker.fetch(new Request(new URL(path, origin), { method }));
+
+// Shared sheet URLs can contain text entered by the visitor.
+const shared = new URL('/handwriting-paper?practiceText=private#preview', origin);
+for (const path of [shared.href, '/templates', '/5mm-graph-paper', '/privacy']) {
+  const html = await (await request(path)).text();
+  const tags = [...html.matchAll(/src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=(G-[A-Z0-9]+)"/g)];
+  assert.equal(tags.length, 1, path);
+  const script = html.match(/<script>([^<]*gtag\([^<]*)<\/script>/)[1];
+  const location = new URL(path, origin);
+  const context = { location, URL, document: { referrer: shared.href } };
+  context.window = context;
+  runInNewContext(script, context);
+  const configs = context.dataLayer.filter(args => args[0] === 'config');
+  assert.equal(configs.length, 1);
+  const [, id, options] = configs[0];
+  assert.equal(id, tags[0][1]);
+  assert.equal(options.page_location, origin + location.pathname);
+  assert.equal(options.page_referrer, origin);
+}
+for (const url of ['http://localhost:8787/', 'https://preview.workers.dev/templates']) {
+  assert.doesNotMatch(await (await request(url)).text(), /googletagmanager|gtag\(/);
+}
+
 const saved = { type: 'music', common: { size: 'poster', orientation: 'landscape', color: '#ff0000' }, perType: { graph: { spacing: 20 }, music: { staves: [{ clef: 'none' }] } } };
 for (const [path, template] of Object.entries(paperTemplates)) {
   const paper = templatePaper(path);
@@ -67,6 +91,37 @@ for (const [path, template] of Object.entries(paperTemplates)) {
     assert.equal(await (await request(download, 'HEAD')).text(), '');
   }
 }
+for (const [path, ruling] of [['/wide-ruled-paper', '11/32 inch (8.73 mm)'], ['/college-ruled-paper', '9/32 inch (7.14 mm)']]) {
+  const html = await (await request(path)).text();
+  assert.ok(html.includes(ruling + ' ruling'), path);
+}
+const centimeter = templatePaper('/1cm-graph-paper');
+assert.equal(centimeter.spacing, 10);
+assert.equal(centimeter.majorEvery, 0);
+for (const size of ['a4', 'letter']) {
+  const pdf = await (await request(templateFile('/1cm-graph-paper', size + '.pdf'))).text();
+  const vertical = [...pdf.matchAll(/^([\d.]+) [\d.]+ m \1 [\d.]+ l S$/gm)];
+  const horizontal = [...pdf.matchAll(/^[\d.]+ ([\d.]+) m [\d.]+ \1 l S$/gm)];
+  for (const lines of [vertical, horizontal]) {
+    assert.ok(lines.length >= 5);
+    const fourSquaresMm = Math.abs(Number(lines[4][1]) - Number(lines[0][1])) * 25.4 / 72;
+    assert.ok(Math.abs(fourSquaresMm - 40) < 0.001, size + ' grid scale');
+  }
+}
+
+const wide = templatePaper('/wide-ruled-paper');
+assert.equal(wide.spacing, 8.73125);
+assert.equal(wide.ruleMargin, 32);
+assert.equal(wide.headingSpace, 32);
+for (const [size, count] of [['letter', 29], ['a4', 31]]) {
+  const pdf = await (await request(templateFile('/wide-ruled-paper', size + '.pdf'))).text();
+  const lines = [...pdf.matchAll(/^[\d.]+ ([\d.]+) m [\d.]+ \1 l S$/gm)];
+  assert.equal(lines.length, count);
+  // PDF coordinates use 72 points per inch.
+  const tenSpaces = Number(lines[0][1]) - Number(lines[10][1]);
+  assert.ok(Math.abs(tenSpaces - 10 * 72 * 11 / 32) < 0.0001);
+}
+
 const piano = templatePaper('/blank-piano-sheet-music');
 assert.deepEqual(piano.staves.map(s => s.clef), ['treble', 'bass']);
 assert.ok(getMusicLayout(piano).count > 0);

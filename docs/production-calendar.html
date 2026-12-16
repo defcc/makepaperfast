@@ -1,0 +1,1868 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>生产日历 | MakePaperFast</title>
+    <style>
+      :root {
+        --paper: #f6f7f3;
+        --ink: #1e322b;
+        --mute: #68766e;
+        --line: #dfe5dc;
+        --green: #22654b;
+        --soft: #eef5ec;
+        --dark: #194c39;
+        --feature: #196344;
+        --feature-bg: #dcf1e6;
+        --qa: #555592;
+        --qa-bg: #eeecfc;
+        --ship: #905111;
+        --ship-bg: #fcebcf;
+        --past: #576660;
+        --past-bg: #edf0ec;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          14px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: none;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-weight: 550;
+        transition: background 0.16s;
+      }
+      button:hover:not(:disabled) {
+        background: #e8eee6;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid #6ba890;
+        outline-offset: 2px;
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      button svg,
+      .icon {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      .shell {
+        width: min(1500px, 94%);
+        margin: auto;
+      }
+      .bar,
+      .row,
+      .brand,
+      .tabs,
+      .tools,
+      .legend,
+      .nav,
+      .stats {
+        display: flex;
+        align-items: center;
+      }
+      .bar,
+      .row {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .bar {
+        min-height: 74px;
+      }
+      .brand {
+        gap: 10px;
+        font-size: 19px;
+        font-weight: 720;
+        letter-spacing: -0.7px;
+      }
+      .brand span {
+        font-size: 14px;
+        letter-spacing: 0.5px;
+        border-left: 1px solid var(--line);
+        padding-left: 16px;
+        margin-left: 6px;
+        color: #5a6d61;
+        font-weight: 550;
+      }
+      .tools {
+        gap: 12px;
+      }
+      .hint {
+        color: var(--mute);
+        font-size: 12px;
+      }
+      .outline {
+        border: 1px solid #d7dfd6;
+        background: white;
+      }
+      .primary {
+        background: var(--dark);
+        color: white;
+      }
+      .primary:hover:not(:disabled) {
+        background: #2c654e;
+      }
+      .tabs {
+        background: #e9ede7;
+        border-radius: 10px;
+        padding: 4px;
+        gap: 3px;
+      }
+      .tabs button {
+        padding: 6px 14px;
+        color: #627068;
+        font-size: 13px;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: #fff;
+        color: var(--dark);
+        box-shadow: 0 1px 4px #12351a1a;
+      }
+      .subhead {
+        padding: 28px 0 20px;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .nav {
+        gap: 8px;
+      }
+      .month,
+      .month select {
+        position: relative;
+      }
+      .month select {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+      }
+      .month:focus-within {
+        outline: 2px solid #6ba890;
+        border-radius: 7px;
+      }
+      .month h1 {
+        cursor: pointer;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 29px;
+        line-height: 1.35;
+        letter-spacing: -0.7px;
+        margin: 0 15px 0 0;
+      }
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 svg {
+        color: #627468;
+      }
+      .arrow {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+      }
+      .today {
+        height: 34px;
+        font-size: 13px;
+      }
+      .stats {
+        gap: 24px;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .stats b {
+        color: var(--green);
+        font-size: 19px;
+        margin: 0 3px;
+      }
+      .stats span + span {
+        border-left: 1px solid #d4dbd1;
+        padding-left: 24px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(304px, 25vw, 365px);
+        gap: 22px;
+        align-items: start;
+      }
+      .box {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        overflow: hidden;
+        box-shadow: 0 3px 8px #1d3a1d03;
+      }
+      .calendar {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .weekday {
+        height: 42px;
+        display: grid;
+        place-items: center;
+        color: #617169;
+        background: #fafbf9;
+        font-size: 12px;
+        font-weight: 550;
+      }
+      .weekday:nth-child(n + 6) {
+        color: #8f9991;
+      }
+      .day {
+        min-width: 0;
+        min-height: clamp(96px, 11.8vh, 138px);
+        border-top: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        border-radius: 0;
+        padding: 8px 6px;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 4px;
+        align-items: stretch;
+        cursor: pointer;
+        position: relative;
+        font-weight: 500;
+        text-align: left;
+      }
+      .day:nth-child(7n) {
+        border-right: 0;
+      }
+      .day.weekend {
+        background: #fafbf9;
+      }
+      .day.out .num {
+        color: #a3afa6;
+      }
+      .day:disabled {
+        opacity: 1;
+        background: #fcfcfb;
+        color: #929e97;
+      }
+      .day.pick {
+        background: #f1f7ee;
+        border-top-color: #92b9a1;
+        box-shadow: inset 0 -1px #92b9a1;
+      }
+      .day.pick:nth-child(7n + 1) {
+        box-shadow: inset 1px -1px #92b9a1;
+      }
+      .day.pick:nth-child(7n) {
+        box-shadow: inset -1px -1px #92b9a1;
+      }
+      .day.pick:hover,
+      .day:hover:not(:disabled) {
+        background: #e6f0e3;
+      }
+      .date {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0 3px;
+        margin-bottom: 2px;
+      }
+      .num {
+        display: grid;
+        place-items: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        font-size: 14px;
+      }
+      .now .num {
+        background: var(--green);
+        color: #fff !important;
+        font-weight: 650;
+      }
+      .now .date:after {
+        content: '今天';
+        color: var(--green);
+        font-size: 11px;
+      }
+      .event {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--fg);
+        background: var(--bg);
+        border-radius: 5px;
+        font-size: 12px;
+        line-height: 1.4;
+        padding: 5px 6px;
+        word-break: break-word;
+      }
+      .feature {
+        --fg: var(--feature);
+        --bg: var(--feature-bg);
+      }
+      .qa {
+        --fg: var(--qa);
+        --bg: var(--qa-bg);
+      }
+      .ship {
+        --fg: var(--ship);
+        --bg: var(--ship-bg);
+      }
+      .past {
+        --fg: var(--past);
+        --bg: var(--past-bg);
+      }
+      .event:before,
+      .key:before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 2px;
+        background: var(--fg);
+        flex-shrink: 0;
+      }
+      .legend {
+        border-top: 1px solid var(--line);
+        gap: 18px;
+        padding: 14px 18px;
+        color: var(--mute);
+        font-size: 12px;
+        flex-wrap: wrap;
+      }
+      .key {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .key:before {
+        width: 8px;
+        height: 8px;
+      }
+      .legend small {
+        margin-left: auto;
+        font-size: 12px;
+      }
+      .bottom {
+        margin: 16px 0 25px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .bottom button {
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px;
+        color: var(--mute);
+      }
+      .side {
+        position: sticky;
+        top: 12px;
+      }
+      .banner {
+        background-color: #e5eee1;
+        background-image:
+          linear-gradient(#cadcc666 1px, transparent 1px), linear-gradient(90deg, #cadcc666 1px, transparent 1px);
+        background-size: 17px 17px;
+        position: relative;
+        padding: 22px 22px 20px;
+        min-height: 106px;
+        display: flex;
+        align-items: center;
+        color: var(--dark);
+      }
+      .banner svg {
+        position: absolute;
+        width: 106px;
+        right: 10px;
+        bottom: 4px;
+      }
+      .banner small {
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 1px;
+      }
+      .banner strong {
+        display: block;
+        font-size: 22px;
+        letter-spacing: -0.6px;
+        margin-top: 3px;
+      }
+      .panel {
+        padding: 20px 22px;
+      }
+      .panel h2 {
+        font-size: 21px;
+        line-height: 1.4;
+        letter-spacing: -0.3px;
+      }
+      .panel p {
+        color: #647269;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-top: 7px;
+      }
+      .section {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid #e8ede6;
+      }
+      .section h3 {
+        font-size: 13px;
+      }
+      .road {
+        padding: 0 20px 15px;
+      }
+      .road h2 {
+        font-size: 17px;
+        padding: 19px 5px 12px;
+        color: var(--green);
+      }
+      .entry {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 104px minmax(125px, 1fr) minmax(120px, 1.65fr) 50px;
+        gap: 16px;
+        text-align: left;
+        align-items: center;
+        justify-items: start;
+        padding: 13px 6px;
+        border-top: 1px solid #e9eee6;
+        border-radius: 0;
+        font-size: 13px;
+      }
+      .entry span {
+        font-weight: 400;
+        color: var(--mute);
+        font-size: 12px;
+      }
+      .entry em {
+        font-style: normal;
+        justify-self: end;
+        font-size: 12px;
+        color: var(--green);
+      }
+      .entry.pick {
+        background: #edf5eb;
+        box-shadow: inset 3px 0 var(--green);
+      }
+      .entry b {
+        padding-left: 5px;
+        font-weight: 550;
+      }
+      .entry strong {
+        font-weight: 600;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        color: var(--ink);
+        width: min(470px, 94vw);
+        box-shadow: 0 24px 60px #16341a26;
+      }
+      dialog::backdrop {
+        background: #152b225c;
+      }
+      dialog h2 {
+        font-size: 20px;
+      }
+      dialog label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 13px;
+      }
+      dialog input,
+      dialog textarea,
+      dialog select {
+        display: block;
+        background: white;
+        font-size: 14px;
+        font-weight: 400;
+        width: 100%;
+        margin-top: 5px;
+        border-radius: 8px;
+        border: 1px solid #ccd7ce;
+        padding: 8px;
+      }
+      dialog textarea {
+        resize: vertical;
+      }
+      dialog .tools {
+        justify-content: flex-end;
+        margin-top: 18px;
+      }
+      #warning {
+        color: #a04718;
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 28px;
+        transform: translateX(-50%);
+        background: #1e392e;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        z-index: 20;
+        max-width: 95vw;
+        box-shadow: 0 6px 22px #14382024;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1110px) {
+        .layout {
+          gap: 14px;
+          grid-template-columns: minmax(0, 1fr) 286px;
+        }
+        .shell {
+          width: 96%;
+        }
+        .event {
+          font-size: 11px;
+          gap: 3px;
+          padding: 5px 4px;
+        }
+        .day {
+          padding: 6px 3px;
+        }
+        .panel {
+          padding: 18px;
+        }
+        .brand span {
+          display: none;
+        }
+        .entry {
+          grid-template-columns: 95px 1fr 1.2fr 42px;
+          gap: 9px;
+        }
+        .banner {
+          padding-left: 16px;
+        }
+        .banner svg {
+          width: 91px;
+        }
+        .banner strong {
+          font-size: 20px;
+        }
+        .legend small {
+          display: none;
+        }
+      }
+      @media (max-width: 930px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .side {
+          position: static;
+        }
+        .bar {
+          flex-wrap: wrap;
+          padding: 14px 0;
+        }
+        .tabs {
+          order: 3;
+        }
+        .tools .hint {
+          display: none;
+        }
+        .panel {
+          padding: 19px;
+        }
+        .banner {
+          min-height: 92px;
+        }
+        .day {
+          min-height: 94px;
+        }
+        .shell {
+          width: 94%;
+        }
+        .bottom {
+          margin-bottom: 28px;
+        }
+        .stats {
+          gap: 12px;
+        }
+        .stats span + span {
+          padding-left: 12px;
+        }
+        .panel > .outline {
+          max-width: 300px;
+        }
+      }
+      @media (max-width: 680px) {
+        .tabs {
+          width: 100%;
+        }
+        .tabs button {
+          flex: 1;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .subhead {
+          padding: 17px 0 12px;
+          gap: 9px;
+        }
+        .nav {
+          width: 100%;
+          gap: 6px;
+        }
+        .month {
+          margin-right: auto;
+        }
+        h1 {
+          font-size: 22px;
+          margin-right: 0;
+        }
+        .stats {
+          font-size: 12px;
+        }
+        .stats b {
+          font-size: 15px;
+        }
+        .day {
+          min-height: 76px;
+          gap: 3px;
+          padding: 4px 1px;
+        }
+        .event {
+          justify-content: center;
+          font-size: 10px;
+          border-radius: 3px;
+          text-align: center;
+          line-height: 1.3;
+          padding: 3px 1px;
+        }
+        .event:before,
+        .now .date:after {
+          display: none;
+        }
+        .date {
+          justify-content: center;
+          margin-bottom: 0;
+        }
+        .weekday {
+          height: 32px;
+        }
+        .num {
+          font-size: 12px;
+          width: 22px;
+          height: 22px;
+        }
+        .legend {
+          gap: 11px;
+          font-size: 11px;
+          padding: 11px 9px;
+        }
+        .key {
+          gap: 4px;
+        }
+        .road {
+          padding: 0 10px;
+        }
+        .entry {
+          grid-template-columns: 87px 1fr 36px;
+          gap: 5px;
+          font-size: 12px;
+        }
+        .entry span {
+          grid-column: 2/4;
+        }
+        .entry em {
+          grid-column: 3;
+          grid-row: 1;
+        }
+        .tools button {
+          padding: 6px 10px;
+          font-size: 12px;
+        }
+        .box {
+          border-radius: 12px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        .shell {
+          width: 100%;
+        }
+        .tabs,
+        .tools,
+        button.outline,
+        dialog,
+        .bottom,
+        .month svg,
+        .month select,
+        #toast {
+          display: none !important;
+        }
+        .layout {
+          display: block;
+        }
+        .side {
+          margin-top: 14px;
+          position: static;
+          break-inside: avoid;
+        }
+        .day {
+          min-height: 75px;
+        }
+        .entry {
+          break-inside: avoid;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+        .box {
+          overflow: visible;
+        }
+        .road h2 {
+          break-after: avoid;
+        }
+      }
+      @media (max-width: 680px) {
+        .brand {
+          font-size: 15px;
+          gap: 5px;
+        }
+        .brand svg {
+          width: 23px;
+        }
+        .tools {
+          gap: 5px;
+        }
+        .tools button {
+          padding: 6px 8px;
+        }
+        .tools #print svg {
+          display: none;
+        }
+      }
+      @media (max-width: 370px) {
+        .bar {
+          gap: 6px;
+        }
+        .tools button {
+          padding: 5px;
+        }
+        .brand {
+          font-size: 14px;
+        }
+      }
+      @media print {
+        .actions {
+          display: none !important;
+        }
+      }
+      .calendar .day.pick {
+        box-shadow: inset 0 0 0 2px #438965;
+        background: #eef6eb;
+      }
+      .actions {
+        display: flex;
+        gap: 9px;
+        margin-top: 22px;
+      }
+      .actions button {
+        flex: 1;
+        font-size: 13px;
+      }
+      .road .entry em {
+        color: var(--fg);
+      }
+      .panel h2 {
+        margin-top: 6px;
+      }
+      .panel {
+        overflow-wrap: anywhere;
+      }
+      .entry {
+        overflow-wrap: anywhere;
+      }
+      .road h2 {
+        position: sticky;
+        top: 0;
+        background: white;
+        z-index: 1;
+      }
+      .entry {
+        scroll-margin-top: 62px;
+      }
+      .tabs {
+        z-index: 2;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+      }
+      .side {
+        top: 86px;
+      }
+      .road h2 {
+        top: 74px;
+      }
+      @media (max-width: 930px), print {
+        header,
+        .road h2 {
+          position: static;
+        }
+      }
+      @media (max-width: 680px) {
+        .entry {
+          grid-template-columns: 89px 1fr 45px;
+        }
+      }
+
+      .tabs button {
+        white-space: nowrap;
+        padding: 7px 12px;
+      }
+      #guide {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        padding: 13px 15px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      #guide span {
+        color: var(--fg);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #guide span:before {
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: var(--fg);
+      }
+      #guide b {
+        font-size: 14px;
+      }
+      .release {
+        display: block;
+        border-radius: 6px;
+        padding: 5px 6px 7px;
+        color: var(--fg);
+        background: var(--bg);
+        text-align: left;
+        flex: 1;
+      }
+      .release b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.02em;
+        font-weight: 600;
+        margin-bottom: 3px;
+      }
+      .event {
+        display: block;
+        font-weight: 650;
+        font-size: 13px;
+        line-height: 1.4;
+        background: transparent;
+        padding: 0;
+        color: var(--fg);
+      }
+      .event:before {
+        display: none;
+      }
+      .date small {
+        font-size: 10px;
+        color: var(--green);
+        margin-left: auto;
+      }
+      .date {
+        flex-wrap: wrap;
+        gap: 2px;
+      }
+      .day {
+        scroll-margin-top: 88px;
+      }
+      .banner {
+        min-height: 80px;
+        padding: 13px 20px;
+      }
+      .banner svg {
+        width: 82px;
+        bottom: 0;
+      }
+      .tool-art {
+        background-color: #eeecfc;
+        color: #474980;
+      }
+      .badge,
+      .entry .badge {
+        display: inline-block;
+        color: var(--fg);
+        background: var(--bg);
+        border-radius: 5px;
+        padding: 4px 8px;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .type-line,
+      .source {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .type-line {
+        color: #526457;
+      }
+      .source {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin: 6px 0 4px;
+      }
+      .source a,
+      .jump {
+        color: var(--green);
+        font-weight: 600;
+        font-size: 12px;
+        text-underline-offset: 3px;
+      }
+      .jump {
+        padding: 6px 0 0;
+        text-align: left;
+      }
+      .panel {
+        padding: 16px 19px 20px;
+      }
+      .panel p {
+        color: #4d6057;
+        margin-top: 4px;
+        white-space: pre-line;
+      }
+      .panel code {
+        font:
+          12px/1.5 ui-monospace,
+          monospace;
+        color: #415649;
+      }
+      .panel .section {
+        margin-top: 12px;
+        padding-top: 11px;
+      }
+      .brief {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--fg);
+        padding: 11px 12px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--bg) 60%, white);
+      }
+      .brief > b {
+        font-size: 12px;
+      }
+      .check {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: #46544d;
+        margin-top: 7px;
+        cursor: pointer;
+      }
+      .check input {
+        accent-color: var(--green);
+        flex-shrink: 0;
+        width: 15px;
+        height: 15px;
+        margin: 3px 0 0;
+      }
+      .check input:checked + span {
+        color: var(--green);
+      }
+      #progress {
+        color: var(--mute);
+        float: right;
+        font-weight: 500;
+      }
+      .entry {
+        grid-template-columns: 94px 70px 1fr 1.2fr 45px;
+        gap: 10px;
+        scroll-margin-top: 144px;
+      }
+      .entry small {
+        display: block;
+        font-size: 11px;
+        color: var(--mute);
+        font-weight: 400;
+        margin-top: 4px;
+      }
+      .entry em {
+        color: var(--green);
+      }
+      #editType {
+        font-size: 13px;
+        margin: 7px 0;
+        color: var(--green);
+      }
+      @media screen and (min-width: 931px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr) clamp(318px, 29vw, 405px);
+          gap: 18px;
+        }
+        .side {
+          max-height: max(390px, calc(100vh - 180px));
+          overflow-y: auto;
+        }
+      }
+      @media (max-width: 1150px) {
+        .tools .hint {
+          display: none;
+        }
+        .entry {
+          grid-template-columns: 87px 67px 1fr 45px;
+          gap: 6px;
+        }
+        .entry .summary {
+          grid-row: 2;
+          grid-column: 3/5;
+        }
+        .event {
+          font-size: 12px;
+        }
+        .tabs button {
+          padding: 7px 9px;
+        }
+        .release {
+          padding: 5px 4px;
+        }
+      }
+      @media (max-width: 680px) {
+        #guide {
+          gap: 4px;
+          padding: 10px;
+          font-size: 11px;
+          align-items: start;
+          flex-direction: column;
+        }
+        #guide b {
+          font-size: 12px;
+        }
+        .tabs button {
+          font-size: 12px;
+          padding: 7px 3px;
+        }
+        .tabs svg {
+          display: none;
+        }
+        .release {
+          padding: 4px 1px;
+          text-align: center;
+        }
+        .release b {
+          font-size: 10px;
+          letter-spacing: 0;
+        }
+        .event {
+          font-size: 10.5px;
+          text-align: center;
+        }
+        .date small {
+          font-size: 9px;
+          margin: 0 auto;
+        }
+        .entry {
+          grid-template-columns: 78px 58px 1fr 38px;
+          gap: 5px;
+          padding: 11px 0;
+        }
+        .entry b {
+          padding-left: 2px;
+        }
+        .entry .badge {
+          grid-column: 2;
+          font-size: 11px;
+          padding: 4px 5px;
+        }
+        .entry .summary {
+          grid-column: 2/5;
+        }
+        .entry em {
+          grid-column: 4;
+          grid-row: 1;
+          font-size: 11px;
+        }
+        .entry strong {
+          min-width: 0;
+        }
+        .road {
+          padding: 0 7px;
+        }
+        .stats {
+          gap: 10px;
+        }
+        .stats span + span {
+          padding-left: 10px;
+        }
+      }
+      @media print {
+        .day {
+          padding: 3px;
+        }
+        .release {
+          padding: 4px;
+        }
+        .event {
+          font-size: 11px;
+        }
+        .calendar {
+          break-inside: avoid;
+        }
+      }
+
+      .layout > section.box {
+        overflow: clip;
+      }
+      #returnToDay {
+        display: none;
+      }
+      @media screen and (max-width: 930px) {
+        #returnToDay {
+          display: block;
+          font-size: 12px;
+          color: var(--green);
+          padding: 3px 0;
+          margin: 0 0 12px;
+        }
+        header {
+          position: sticky;
+          top: 0;
+        }
+        .side {
+          scroll-margin-top: 120px;
+        }
+        .entry,
+        .day {
+          scroll-margin-top: 124px;
+        }
+      }
+      @media screen and (min-width: 931px) {
+        .actions {
+          position: sticky;
+          bottom: -1px;
+          background: white;
+          border-top: 1px solid var(--line);
+          margin: 14px -19px -20px;
+          padding: 12px 19px;
+        }
+        .side {
+          scroll-padding-bottom: 66px;
+        }
+      }
+      @media print {
+        .road h2 {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell bar">
+        <div class="brand">
+          <svg width="31" height="34" viewBox="0 0 32 35" aria-hidden="true">
+            <rect x="2" y="5" width="23" height="29" rx="4" fill="#b4c9a8" transform="rotate(-6 13 19)" />
+            <path fill="#22553e" d="M10 1h12l8 8v18a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4" />
+            <path fill="#9fc4a8" d="M22 1v6q0 2 2 2h6" />
+            <path d="M12 14h12m-12 5h12m-12 5h7" stroke="white" stroke-width="1.6" stroke-linecap="round" /></svg
+          >MakePaperFast<span>生产日历</span>
+        </div>
+        <nav class="tabs" aria-label="切换视图">
+          <button id="monthly" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="3" />
+              <path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2" /></svg
+            >上线月历</button
+          ><button id="all" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h9M8 19h12M3 5h1M3 12h1M3 19h1" stroke-width="2" /></svg
+            >全部清单
+          </button>
+          <button id="template" aria-pressed="false">只看模板页</button
+          ><button id="generator" aria-pressed="false">只看新生成器</button>
+        </nav>
+        <div class="tools">
+          <span class="hint" id="saved">本地草案</span
+          ><button class="outline" id="print">
+            <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1" /></svg>打印</button
+          ><button class="primary" id="download" title="将当前排期保存为可离线打开的网页">另存 HTML</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="row subhead">
+        <div class="nav">
+          <div class="month">
+            <h1>
+              <span id="caption"></span><svg class="icon" id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+            </h1>
+            <select aria-label="选择月份" id="months"></select>
+          </div>
+          <button class="outline arrow" id="prev" aria-label="上个月">
+            <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></svg></button
+          ><button class="outline arrow" id="next" aria-label="下个月">
+            <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg></button
+          ><button class="outline today" id="today">今天</button>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="layout">
+        <section class="box" aria-label="排期">
+          <div id="guide"></div>
+          <div id="plan"></div>
+        </section>
+        <aside class="box side" id="details" aria-live="polite"></aside>
+      </div>
+      <footer class="row bottom">
+        <span class="hint"
+          >2026.12.15 — 2027.06.30　共 198 天，每天计划上线一页。定时任务读取项目中的日历文件。调整排期后，请另存 HTML 并替换原文件。</span
+        ><button id="reset">恢复初始排期</button>
+      </footer>
+    </main>
+    <dialog id="editor">
+      <form id="form">
+        <div class="row">
+          <h2>调整上线页面</h2>
+          <button type="button" id="close" aria-label="关闭">✕</button>
+        </div>
+        <p id="editType"></p>
+        <label>上线日期<select id="move"></select></label>
+        <div class="hint" id="swap"></div>
+        <label>页面名称<input id="title" required maxlength="32" /></label>
+        <label>英文名称<input id="term" required maxlength="96" /></label
+        ><label>用途<textarea id="use" required rows="2"></textarea></label
+        ><label><span id="specTitle"></span><textarea id="dev" required rows="3"></textarea></label
+        ><label>验收条件<textarea id="test" required rows="2"></textarea></label>
+        <div role="alert" id="warning"></div>
+        <div class="tools">
+          <button type="button" id="cancel">取消</button><button class="primary" id="save">保存排期</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+    <!-- prettier-ignore -->
+    <script type="application/json" id="catalog">[
+{"kind":"template","title":"宽行笔记纸","live":true,"gsc":"requested","checks":[true,true,true,true],"term":"Wide Ruled Paper","slug":"wide-ruled-paper","topic":"横线纸","use":"供字写得较大的学生使用。页面展示宽行与现有大学横线纸的行距差异。","dev":"11/32 英寸（8.73 mm）行距，左边线 32 mm，页首留白 32 mm，实线。 默认 US Letter。","test":"十个行距合计 87.31 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=letter&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=8.73125&ruleMargin=32&headingSpace=32&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=in"},
+{"kind":"template","title":"1 cm 方格纸","term":"1 cm Graph Paper","slug":"1cm-graph-paper","topic":"方格纸","use":"用 1 cm² 小格数面积，附一个长方形测量示例。","dev":"10 mm 正方格，线宽均匀，不分区。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 40 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=10&majorEvery=0&spacingUnit=mm","live":true,"checks":[true,true,true,true],"gsc":"requested"},
+{"kind":"template","title":"小学三线书写纸","term":"Primary Writing Paper","slug":"primary-writing-paper","topic":"英文书写纸","use":"用大小写字母示范顶线、中线和基线的位置。","dev":"三线，字高 12.7 mm，行间留白 6 mm。 默认 A4。","test":"中线位于字高一半，基线色彩清晰。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=three&spacing=12.7&rowGap=6&midlineStyle=dashed&practiceText=&lowercaseHeight=50&descenderDepth=6.35&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"A4 点阵纸","term":"A4 Dot Grid Paper","slug":"a4-dot-grid-paper","topic":"点阵纸","use":"为 A4 活页手帐提供等距点阵，说明打孔留白。","dev":"方形排列，点距 5 mm，点径 0.4 mm，边距 15 mm。 默认 A4。","test":"相邻两行间距约 5 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=15&lineWeightPt=0.5&dotLayout=square&spacing=5&dotSize=0.4"},
+{"kind":"template","title":"空白吉他六线谱","term":"Blank Guitar TAB","slug":"blank-guitar-tab","topic":"乐谱纸","use":"记录指弹谱，注明最上方为高音弦。","dev":"六弦 TAB，无小节线，每页 8 组，线距 2.5 mm。 默认 A4。","test":"两种纸型都应完整排下 8 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=8&staffSpacing=2.5&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=guitar"},
+{"kind":"template","title":"康奈尔课堂笔记","term":"Cornell Notes Template","slug":"cornell-notes-template","topic":"康奈尔笔记","use":"示范左栏记问题、右栏记要点、下栏写摘要。","dev":"横线笔记区（8 mm），提示栏 25%，总结区 40 mm。 默认 A4。","test":"左栏占可写宽度的 25%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=lined&cueWidth=25&summaryHeight=40&spacing=8&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=course&cueRuling=blank&summaryRuling=blank&summaryPitch=4&sectionLabels=true"},
+{"kind":"generator","slug":"monthly-calendar-generator","term":"Monthly Calendar Generator","title":"月历生成器","use":"任意年份和月份共用同一页。用户选年月、周起始日和纸张，预览后打印。","dev":"实现年月选择与跨年切换，按周日或周一排首列。动态生成 4 至 6 行日期格，支持横竖版、备注区和隐藏日期。","test":"验证平年二月 28 天、2028 年二月 29 天、六行月份和跨年切换。切换周首后日期对应正确。"},
+{"kind":"template","title":"窄行笔记纸","term":"Narrow Ruled Paper","slug":"narrow-ruled-paper","topic":"横线纸","use":"用于密集课堂笔记，附每英寸四行的测量方法。","dev":"1/4 英寸（6.35 mm）行距，左边线 32 mm，页首留白 25 mm，实线。 默认 A4。","test":"十个行距合计 63.5 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=6.35&ruleMargin=32&headingSpace=25&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=in"},
+{"kind":"template","slug":"blank-monthly-calendar","term":"Blank Monthly Calendar","title":"无日期月历","use":"适合手填月份，反复复印使用。","dev":"隐藏年份和日期，保留月份填空线，7 列 6 行，周一开始。","test":"全页 42 个空格，下载不带当前月份。","parent":"monthly-calendar-generator","topic":"月历"},
+{"kind":"template","title":"空白坐标平面","term":"Blank Coordinate Plane","slug":"blank-coordinate-plane","topic":"坐标纸","use":"让学生自己填写轴刻度，再画跨象限直线。","dev":"x 轴 -10 至 10，y 轴 -10 至 10，隐藏数字。 默认 A4。","test":"横纵单位等长，保留轴线与方向箭头，原点无数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=four&axisRange=10&showNumbers=false&majorEvery=0&xMin=-10&yMin=-10&yRange=10&labelEvery=0"},
+{"kind":"template","slug":"monthly-calendar-with-notes","term":"Monthly Calendar With Notes","title":"带备注栏月历","use":"安排月度事项，右侧单列写优先目标。","dev":"使用当月日期，横版，周日开始，备注栏占可写宽度的 22%。","test":"切换六行月份时日期和备注栏均不溢出。","parent":"monthly-calendar-generator","topic":"月历"},
+{"kind":"template","title":"半英寸方格纸","term":"Half Inch Graph Paper","slug":"half-inch-graph-paper","topic":"方格纸","use":"每格写一个数字，用于初学者的算式对齐。","dev":"12.7 mm 正方格，线宽均匀，不分区。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 50.8 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=12.7&majorEvery=0&spacingUnit=in"},
+{"kind":"template","title":"空白五线谱","term":"Blank Staff Paper","slug":"blank-staff-paper","topic":"乐谱纸","use":"用于听写和自填谱号。","dev":"每组五线，不印谱号，每页 12 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 12 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=12&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=blank"},
+{"kind":"template","title":"等轴测点阵纸","term":"Isometric Dot Paper","slug":"isometric-dot-paper","topic":"等轴测纸","use":"用相邻点连接立方体，保留干净的草图背景。","dev":"竖向点阵，等边三角形边长 8 mm。 默认 A4。","test":"三角形高度约 6.93 mm，核对三组方向。","href":"/isometric-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=8&isoStyle=dots&isoOrientation=vertical&dotSize=0.55&spacingUnit=mm"},
+{"kind":"template","title":"幼儿园书写纸","term":"Kindergarten Writing Paper","slug":"kindergarten-writing-paper","topic":"英文书写纸","use":"用浅色区域提示小写字母占用的高度。","dev":"三线，字高 19.05 mm，行间留白 9 mm，浅黄小写区。 默认 A4。","test":"中线位于字高一半，基线色彩清晰。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=three&spacing=19.05&rowGap=9&midlineStyle=dashed&practiceText=&lowercaseHeight=50&descenderDepth=9.525&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=true&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"六边形地图纸","term":"Numbered Hex Map","slug":"numbered-hex-map","topic":"六边形纸","use":"记录桌游地图格号，附标注地形的示例。","dev":"平顶，边长 10 mm，标注列号与行号。 默认 A4。","test":"对边距约 17.32 mm，从 01-01 开始，核对错列编号。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=10&hexOrientation=flat&hexLabels=true&hexMeasure=side&spacingUnit=mm"},
+{"kind":"template","title":"子弹笔记点阵纸","term":"Bullet Journal Paper","slug":"bullet-journal-paper","topic":"点阵纸","use":"按 7 列做周计划，边缘留出装订空间。","dev":"方形排列，点距 4 mm，点径 0.35 mm，边距 18 mm。 默认 A4。","test":"相邻两行间距约 4 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=18&lineWeightPt=0.5&dotLayout=square&spacing=4&dotSize=0.35"},
+{"kind":"template","title":"铜版体练习纸","term":"Copperplate Guidelines","slug":"copperplate-guidelines","topic":"书法辅助线","use":"用统一倾角练习小写字母的椭圆笔画。","dev":"小写字身 5 mm，上下延伸各 2 倍，55° 斜线，间距 12 mm。 默认 A4。","test":"基线到腰线为 5 mm，以基线为准检查 55° 倾角。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=5&nibRuling=false&ascRatio=2&descRatio=2&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=true&slantAngle=55&slantSpacing=12&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"康奈尔方格笔记","term":"Cornell Graph Paper","slug":"cornell-graph-paper","topic":"康奈尔笔记","use":"右栏画函数图形，左栏记录公式来源。","dev":"方格笔记区（5 mm），提示栏 25%，总结区 35 mm。 默认 A4。","test":"左栏占可写宽度的 25%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=grid&cueWidth=25&summaryHeight=35&spacing=5&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=course&cueRuling=blank&summaryRuling=blank&summaryPitch=4&sectionLabels=true"},
+{"kind":"template","title":"2 mm 方格纸","term":"2 mm Graph Paper","slug":"2mm-graph-paper","topic":"方格纸","use":"每五格一厘米，适合记录实验读数。","dev":"2 mm 正方格，每 5 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 5 格均为 10 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.3&spacing=2&majorEvery=5&spacingUnit=mm"},
+{"kind":"generator","slug":"planner-generator","term":"Planner Generator","title":"计划表生成器","use":"在一个工具里设置日程时间段、每周任务和目标。","dev":"支持日、周两种布局。增加起止时间、时间步长、周首、任务行、复选框和备注栏。允许自定义栏目标题，切换横排或竖排日期。","test":"测试跨年周、30 分钟步长和空白日期。时间段超出可画范围时提示调整。"},
+{"kind":"template","title":"无边线横格纸","term":"Lined Paper No Margin","slug":"lined-paper-no-margin","topic":"横线纸","use":"从左侧自由起笔，适合书信与草稿。","dev":"8 mm 行距，无左边线，页首留白 16 mm，实线。 默认 A4。","test":"十个行距合计 80 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=8&ruleMargin=0&headingSpace=16&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","slug":"weekly-planner","term":"Weekly Planner","title":"每周计划表","use":"按周规划工作和周末安排。","dev":"七天等宽，周一开始，底部 3 行本周重点。","test":"跨月显示连续七天，周末宽度不缩减。","parent":"planner-generator","topic":"计划表"},
+{"kind":"template","title":"1/8 英寸方格纸","term":"Eighth Inch Graph Paper","slug":"eighth-inch-graph-paper","topic":"方格纸","use":"每英寸八格，便于按英制比例制图。","dev":"3.17 mm 正方格，每 8 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 8 格均为 25.4 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=3.175&majorEvery=8&spacingUnit=in"},
+{"kind":"template","slug":"daily-time-blocking","term":"Daily Time Blocking","title":"每日时间表","use":"半小时一格规划工作日。","dev":"单日 07:00 至 21:00，右侧 6 条任务，底部留白。","test":"正好 28 个时间段，首末时段均可书写。","parent":"planner-generator","topic":"计划表"},
+{"kind":"template","title":"高音谱号谱纸","term":"Blank Treble Clef","slug":"blank-treble-clef","topic":"乐谱纸","use":"用于旋律听写。","dev":"高音谱号，每页 10 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 10 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=10&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=treble"},
+{"kind":"template","slug":"weekly-meal-planner","term":"Weekly Meal Planner","title":"每周菜单","use":"按餐次准备食材。","dev":"7 行日期，早中晚三列，附采购备注栏。","test":"21 个餐位齐全，采购栏可写长词。","parent":"planner-generator","topic":"计划表"},
+{"kind":"template","title":"双线初写纸","term":"Double Lined Paper","slug":"double-lined-paper","topic":"英文书写纸","use":"利用两条线定位小写字母的上下边界。","dev":"双线，字高 14 mm，行间留白 6 mm。 默认 A4。","test":"上部留白，不出现第三条顶线。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=two&spacing=14&rowGap=6&midlineStyle=solid&practiceText=&lowercaseHeight=50&descenderDepth=7&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","slug":"weekly-checklist","term":"Weekly Checklist","title":"每周待办清单","use":"每项任务完成后勾选。","dev":"七个分区，每天 5 个复选框，日期留空。","test":"共 35 个空心勾选框，与行首对齐。","parent":"planner-generator","topic":"计划表"},
+{"kind":"template","title":"三角点阵纸","term":"Triangular Dot Paper","slug":"triangular-dot-paper","topic":"点阵纸","use":"连点构造等边三角形。","dev":"三角排列，点距 5 mm，点径 0.4 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 4.33 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=triangular&spacing=5&dotSize=0.4"},
+{"kind":"template","slug":"study-planner","term":"Study Planner","title":"学习时间分配表","use":"把复习按科目划分到各小时。","dev":"周视图，16:00 至 22:00，整点分行，底部记录错题。","test":"每列 6 段，备注区不占最后一段。","parent":"planner-generator","topic":"计划表"},
+{"kind":"template","title":"第一象限坐标纸","term":"First Quadrant Grid","slug":"first-quadrant-grid","topic":"坐标纸","use":"只使用正坐标练习有序数对。","dev":"x 轴 0 至 10，y 轴 0 至 10，每 1 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=first&axisRange=10&showNumbers=true&majorEvery=0&xMin=0&yMin=0&yRange=10&labelEvery=1"},
+{"kind":"template","title":"康奈尔点阵笔记","term":"Cornell Dot Grid","slug":"cornell-dot-grid","topic":"康奈尔笔记","use":"用点阵对齐文字和图示。","dev":"点阵笔记区（5 mm），提示栏 25%，总结区 40 mm。 默认 A4。","test":"左栏占可写宽度的 25%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=dot&cueWidth=25&summaryHeight=40&spacing=5&dotSize=0.45&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=course&cueRuling=blank&summaryRuling=blank&summaryPitch=4&sectionLabels=true"},
+{"kind":"template","title":"点线书写纸","term":"Dotted Lined Paper","slug":"dotted-lined-paper","topic":"横线纸","use":"为铅笔誊写提供可淡化的点线参考。","dev":"9 mm 行距，无左边线，页首留白 20 mm，点线。 默认 A4。","test":"十个行距合计 90 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=9&ruleMargin=0&headingSpace=20&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=dotted&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"低音谱号谱纸","term":"Blank Bass Clef","slug":"blank-bass-clef","topic":"乐谱纸","use":"用于低音旋律练习。","dev":"低音谱号，每页 10 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 10 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=10&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=bass"},
+{"kind":"template","title":"桌游地形纸","term":"Hex Map Paper","slug":"hex-map-paper","topic":"六边形纸","use":"按街区划分地图，横向拼接地形。","dev":"平顶，边长 12 mm，不标坐标。 默认 A4。","test":"对边距约 20.78 mm，页面边缘只保留完整六边形。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=12&hexOrientation=flat&hexLabels=false&hexMeasure=side&spacingUnit=mm"},
+{"kind":"template","title":"1 英寸方格纸","term":"One Inch Graph Paper","slug":"one-inch-graph-paper","topic":"方格纸","use":"用大格放置计数物或方块。","dev":"25.4 mm 正方格，线宽均匀，不分区。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 101.6 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=25.4&majorEvery=0&spacingUnit=in"},
+{"kind":"template","title":"斯宾塞体练习纸","term":"Spencerian Guidelines","slug":"spencerian-guidelines","topic":"书法辅助线","use":"练习主笔倾角与上下延伸。","dev":"小写字身 4 mm，上下延伸各 2 倍，52° 斜线，间距 10 mm。 默认 A4。","test":"基线到腰线为 4 mm，以基线为准检查 52° 倾角。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=4&nibRuling=false&ascRatio=2&descRatio=2&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=true&slantAngle=52&slantSpacing=10&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"等边三角网格","term":"Triangle Grid Paper","slug":"triangle-grid-paper","topic":"等轴测纸","use":"拼出三角形和菱形，比较面积。","dev":"横向实线，等边三角形边长 10 mm。 默认 A4。","test":"三角形高度约 8.66 mm，核对三组方向。","href":"/isometric-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=10&isoStyle=lines&isoOrientation=horizontal&dotSize=0.55&spacingUnit=mm"},
+{"kind":"template","title":"昨天今天明天","term":"Chinese Day Words Worksheet","slug":"chinese-day-words-worksheet","topic":"中文练习纸","use":"用共同的「天」字学习三个相对日期。","dev":"米字格，每行 6 格，逐步减少描红。用字「昨天今天明天」。 默认 A4。","test":"按去重后的 4 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E6%98%A8%E5%A4%A9%E4%BB%8A%E5%A4%A9%E6%98%8E%E5%A4%A9&chineseGrid=mi&chineseMode=progressive&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+day+words&chineseGridSize=large&chineseStrokeOrder=true&chineseHsk=false"},
+{"kind":"template","title":"四线英文练习纸","term":"Four Line Writing Paper","slug":"four-line-writing-paper","topic":"英文书写纸","use":"区分高字母、小写字身和尾笔。","dev":"四线，字高 12 mm，行间留白 6 mm。 默认 A4。","test":"基线以下保留 6 mm 尾笔区。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=four&spacing=12&rowGap=6&midlineStyle=dashed&practiceText=&lowercaseHeight=50&descenderDepth=6&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"generator","slug":"name-tracing-generator","term":"Name Tracing Generator","title":"英文姓名描红生成器","use":"家长输入姓名，用淡色字形重复描红，逐步过渡到独立书写。","dev":"新增姓名输入、字体自适应、每行重复次数、描红深浅梯度、空白练习行。复用英文辅助线。支持点线轮廓、名单批量分页。","test":"用带空格、连字符、撇号和重音的姓名验证字形。长姓名自动适配，输入内容留在本机。"},
+{"kind":"template","title":"正负 5 坐标纸","term":"Coordinate Plane 5","slug":"coordinate-plane-5","topic":"坐标纸","use":"用大格学习负数和原点。","dev":"x 轴 -5 至 5，y 轴 -5 至 5，每 1 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=four&axisRange=5&showNumbers=true&majorEvery=0&xMin=-5&yMin=-5&yRange=5&labelEvery=1"},
+{"kind":"template","slug":"first-name-tracing","term":"First Name Tracing","title":"名字描红纸","use":"幼儿从自己的名字开始练习。","dev":"仅名字输入，首字母大写示例，字高 18 mm，3 行渐淡。","test":"替换示例后，所有练习行同时更新。","parent":"name-tracing-generator","topic":"英文姓名描红"},
+{"kind":"template","title":"中音谱号谱纸","term":"Alto Clef Paper","slug":"alto-clef-paper","topic":"乐谱纸","use":"练习中提琴读谱。","dev":"中音 C 谱号，每页 10 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 10 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=10&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=alto"},
+{"kind":"template","slug":"full-name-tracing","term":"Full Name Tracing","title":"全名描红纸","use":"练习名字和姓氏之间的空格。","dev":"一行一个全名，字高上限 14 mm，尾部预留 2 行空白。","test":"双姓和连字符完整显示，词间距保留。","parent":"name-tracing-generator","topic":"英文姓名描红"},
+{"kind":"template","title":"虚线横格纸","term":"Dashed Lined Paper","slug":"dashed-lined-paper","topic":"横线纸","use":"适合剪贴练习，沿虚线分隔短句。","dev":"12 mm 行距，无左边线，页首留白 12 mm，虚线。 默认 A4。","test":"十个行距合计 120 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=12&ruleMargin=0&headingSpace=12&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=dashed&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","slug":"dotted-name-tracing","term":"Dotted Name Tracing","title":"点线姓名描红纸","use":"沿点线练习姓名轮廓。","dev":"姓名字形使用点线轮廓，关闭实心灰字，保留基线。","test":"放大 PDF 检查轮廓无断字或实心覆盖。","parent":"name-tracing-generator","topic":"英文姓名描红"},
+{"kind":"template","title":"1/4 英寸点阵纸","term":"Quarter Inch Dot Paper","slug":"quarter-inch-dot-paper","topic":"点阵纸","use":"横向每四个间隔一英寸，绘制比例草图。","dev":"方形排列，点距 6.35 mm，点径 0.45 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 6.35 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=square&spacing=6.35&dotSize=0.45"},
+{"kind":"template","slug":"class-name-practice","term":"Class Name Practice","title":"全班姓名练习册","use":"教师一次准备多名学生的独立练习纸。","dev":"按行输入名单，每人一页，去除空行，保持姓名原顺序。","test":"三行姓名加一空行导出三页，姓名互不混排。","parent":"name-tracing-generator","topic":"英文姓名描红"},
+{"kind":"template","title":"英寸十格工程纸","term":"Ten Squares Per Inch","slug":"ten-squares-per-inch","topic":"方格纸","use":"十分之一英寸为一个小格，适合标注英制小数。","dev":"2.54 mm 正方格，每 10 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 10 格均为 25.4 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.3&spacing=2.54&majorEvery=10&spacingUnit=in"},
+{"kind":"template","title":"康奈尔空白笔记","term":"Blank Cornell Notes","slug":"blank-cornell-notes","topic":"康奈尔笔记","use":"右侧自由画图，左侧提炼关键词。","dev":"空白笔记区，提示栏 30%，总结区 50 mm。 默认 A4。","test":"左栏占可写宽度的 30%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=blank&cueWidth=30&summaryHeight=50&spacing=8&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=course&cueRuling=blank&summaryRuling=blank&summaryPitch=4&sectionLabels=true"},
+{"kind":"template","title":"次中音谱纸","term":"Tenor Clef Paper","slug":"tenor-clef-paper","topic":"乐谱纸","use":"用于大提琴高把位记谱。","dev":"次中音 C 谱号，每页 10 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 10 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=10&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=tenor"},
+{"kind":"template","title":"尖顶六边形纸","term":"Pointy Hex Paper","slug":"pointy-hex-paper","topic":"六边形纸","use":"用上下相接的尖角定位图案。","dev":"尖顶，边长 8 mm，不标坐标。 默认 A4。","test":"对边距约 13.86 mm，页面边缘只保留完整六边形。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=8&hexOrientation=pointy&hexLabels=false&hexMeasure=side&spacingUnit=mm"},
+{"kind":"template","title":"意大利斜体练习纸","term":"Italic Guidelines","slug":"italic-guidelines","topic":"书法辅助线","use":"让竖笔沿轻微右倾的引导线落笔。","dev":"小写字身 6 mm，上下延伸各 1 倍，85° 斜线，间距 12 mm。 默认 A4。","test":"基线到腰线为 6 mm，以基线为准检查 85° 倾角。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=6&nibRuling=false&ascRatio=1&descRatio=1&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=true&slantAngle=85&slantSpacing=12&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"正负 20 坐标纸","term":"Coordinate Plane 20","slug":"coordinate-plane-20","topic":"坐标纸","use":"标记步长为 2 的偶数坐标。","dev":"x 轴 -20 至 20，y 轴 -20 至 20，每 2 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=four&axisRange=20&showNumbers=true&majorEvery=0&xMin=-20&yMin=-20&yRange=20&labelEvery=2"},
+{"kind":"template","title":"日字部件练习","term":"Chinese Sun Components Worksheet","slug":"chinese-sun-components-worksheet","topic":"中文练习纸","use":"在组合字中找出日字的位置。","dev":"米字格，每行 6 格，逐步减少描红。用字「日早明昨晚星」。 默认 A4。","test":"按去重后的 6 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E6%97%A5%E6%97%A9%E6%98%8E%E6%98%A8%E6%99%9A%E6%98%9F&chineseGrid=mi&chineseMode=progressive&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+sun+components&chineseGridSize=large&chineseStrokeOrder=true&chineseHsk=false"},
+{"kind":"template","title":"单字格书写纸","term":"Boxed Handwriting Paper","slug":"boxed-handwriting-paper","topic":"英文书写纸","use":"为字母安排均匀的水平间隔。","dev":"三线，字高 14 mm，行间留白 6 mm，每字一格。 默认 A4。","test":"中线位于字高一半，基线色彩清晰。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=three&spacing=14&rowGap=6&midlineStyle=dashed&practiceText=&lowercaseHeight=50&descenderDepth=7&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=true&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"法语词汇抄写纸","term":"French Vocabulary Paper","slug":"french-vocabulary-paper","topic":"横线纸","use":"左侧写单词，右侧留出性别和复数记号。","dev":"9 mm 行距，左边线 48 mm，页首留白 22 mm，实线，右边线 25 mm。 默认 A4。","test":"十个行距合计 90 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=9&ruleMargin=48&headingSpace=22&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=25&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"英寸五格纸","term":"Five Squares Per Inch","slug":"five-squares-per-inch","topic":"方格纸","use":"解释 5.08 mm 与公制 5 mm 的差异。","dev":"5.08 mm 正方格，每 5 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 5 格均为 25.4 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=5.08&majorEvery=5&spacingUnit=in"},
+{"kind":"template","title":"立体草图纸","term":"Isometric Sketch Paper","slug":"isometric-sketch-paper","topic":"等轴测纸","use":"以竖线为高，绘制轴测立方体。","dev":"竖向实线，等边三角形边长 6 mm。 默认 A4。","test":"三角形高度约 5.2 mm，核对三组方向。","href":"/isometric-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=6&isoStyle=lines&isoOrientation=vertical&dotSize=0.55&spacingUnit=mm"},
+{"kind":"template","title":"贝斯四线谱","term":"Bass Guitar TAB","slug":"bass-guitar-tab","topic":"乐谱纸","use":"记录四弦贝斯指法。","dev":"四线 TAB，每页 8 组，线距 3 mm。 默认 A4。","test":"两种纸型都应完整排下 8 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=8&staffSpacing=3&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=bass-tab"},
+{"kind":"generator","slug":"math-worksheet-generator","term":"Math Worksheet Generator","title":"口算题生成器","use":"教师按范围和运算符出题，可另附答案。","dev":"配置加减乘除、数字范围、题量、列数、进退位及随机种子。支持缺项题和答案页。","test":"同种子可复现，逐题核算答案，排除除零和非整除题，验证题号与答案一致。"},
+{"kind":"template","title":"厘米点阵纸","term":"Centimeter Dot Paper","slug":"centimeter-dot-paper","topic":"点阵纸","use":"通过连点比较图形面积和周长。","dev":"方形排列，点距 10 mm，点径 0.65 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 10 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=square&spacing=10&dotSize=0.65"},
+{"kind":"template","slug":"addition-within-20","term":"Addition Within 20","title":"20 以内加法","use":"练习凑整与进位。","dev":"30 题，和不超过 20，3 列，含答案页。","test":"逐题检查和与题量。","parent":"math-worksheet-generator","topic":"口算题"},
+{"kind":"template","title":"会议纪要纸","term":"Cornell Meeting Notes","slug":"cornell-meeting-notes","topic":"康奈尔笔记","use":"左栏记负责人，底栏列出决定。","dev":"横线笔记区（7 mm），提示栏 30%，总结区 50 mm。 默认 A4。","test":"左栏占可写宽度的 30%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=lined&cueWidth=30&summaryHeight=50&spacing=7&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=topic&cueRuling=blank&summaryRuling=lined&summaryPitch=8&sectionLabels=true"},
+{"kind":"template","slug":"subtraction-no-borrowing","term":"Subtraction No Borrowing","title":"免借位减法","use":"先练习各数位独立相减。","dev":"两位数减法，24 题，3 列，关闭借位。","test":"个位被减数不小于减数，不出现负差。","parent":"math-worksheet-generator","topic":"口算题"},
+{"kind":"template","title":"正负 25 坐标纸","term":"Coordinate Plane 25","slug":"coordinate-plane-25","topic":"坐标纸","use":"每五个单位描粗，练习多边形平移。","dev":"x 轴 -25 至 25，y 轴 -25 至 25，每 5 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=four&axisRange=25&showNumbers=true&majorEvery=5&xMin=-25&yMin=-25&yRange=25&labelEvery=5"},
+{"kind":"template","slug":"make-ten-worksheet","term":"Make Ten Worksheet","title":"凑十练习","use":"根据已知加数补足十。","dev":"20 道缺项加法，两个加数在 1 到 9 之间。","test":"答案填回后每题都等于 10。","parent":"math-worksheet-generator","topic":"口算题"},
+{"kind":"template","title":"听写测试纸","term":"Spelling Test Paper","slug":"spelling-test-paper","topic":"横线纸","use":"分栏编号，预留 20 个单词的答题位置。","dev":"11 mm 行距，左边线 16 mm，页首留白 30 mm，实线，共 20 行。 默认 A4。","test":"十个行距合计 110 mm。核对只有 20 行。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=11&ruleMargin=16&headingSpace=30&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=20&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","slug":"times-table-worksheet","term":"Times Table Worksheet","title":"乘法口诀练习","use":"打乱顺序练习表内乘法。","dev":"因数 1 至 9，36 题，4 列，另附答案。","test":"检查 36 道算式无完全相同的重复。","parent":"math-worksheet-generator","topic":"口算题"},
+{"kind":"template","title":"3 mm 绘图纸","term":"3 mm Graph Paper","slug":"3mm-graph-paper","topic":"方格纸","use":"用于零件草图，五格为 15 mm。","dev":"3 mm 正方格，每 5 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 5 格均为 15 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=3&majorEvery=5&spacingUnit=mm"},
+{"kind":"template","slug":"division-facts","term":"Division Facts","title":"整除口算纸","use":"用乘法逆向练习除法。","dev":"除数和商均为 1 至 12 的整数，24 题。","test":"每题余数为零，答案乘回等于被除数。","parent":"math-worksheet-generator","topic":"口算题"},
+{"kind":"template","title":"吉他双行谱","term":"Guitar Staff TAB","slug":"guitar-staff-tab","topic":"乐谱纸","use":"旋律与指法上下对照。","dev":"高音谱表与六线 TAB，每页 5 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 5 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=5&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=guitar-score"},
+{"kind":"template","title":"有机化学结构纸","term":"Organic Chemistry Paper","slug":"organic-chemistry-paper","topic":"六边形纸","use":"练习碳环结构式，留空标记取代基。","dev":"平顶，边长 6 mm，不标坐标。 默认 A4。","test":"对边距约 10.39 mm，页面边缘只保留完整六边形。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=6&hexOrientation=flat&hexLabels=false&hexMeasure=side&spacingUnit=mm"},
+{"kind":"template","title":"小写字母练习纸","term":"Lowercase Writing Paper","slug":"lowercase-writing-paper","topic":"英文书写纸","use":"练习不超出中线的小写字母。","dev":"三线，字高 12 mm，行间留白 6 mm，浅黄小写区，范字「a c e m n」。 默认 A4。","test":"范例行完整显示「a c e m n」，中线位于字高一半，基线色彩清晰。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=three&spacing=12&rowGap=6&midlineStyle=dashed&practiceText=a+c+e+m+n&lowercaseHeight=50&descenderDepth=6&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=true&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"安色尔体练习纸","term":"Uncial Guidelines","slug":"uncial-guidelines","topic":"书法辅助线","use":"练习宽扁圆形字身和短延伸部。","dev":"小写字身 8 mm，上下延伸各 0.5 倍，隐藏斜线。 默认 A4。","test":"基线到腰线为 8 mm，检查横线完整且无斜向标记。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=8&nibRuling=true&ascRatio=0.5&descRatio=0.5&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=false&slantAngle=55&slantSpacing=12&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"木字部件练习","term":"Chinese Wood Components Worksheet","slug":"chinese-wood-components-worksheet","topic":"中文练习纸","use":"比较木在左侧和下方时的笔画。","dev":"米字格，每行 8 格，逐步减少描红。用字「木校桃梨」。 默认 A4。","test":"按去重后的 4 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E6%9C%A8%E6%A0%A1%E6%A1%83%E6%A2%A8&chineseGrid=mi&chineseMode=progressive&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+wood+components&chineseGridSize=medium&chineseStrokeOrder=true&chineseHsk=false"},
+{"kind":"template","title":"英文信纸","term":"Lined Letter Paper","slug":"lined-letter-paper","topic":"横线纸","use":"给称呼和落款留空，展示信件首行缩进。","dev":"9 mm 行距，无左边线，页首留白 40 mm，实线，共 22 行。 默认 A4。","test":"十个行距合计 90 mm。核对只有 22 行。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=9&ruleMargin=0&headingSpace=40&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=22&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"贝斯双行谱","term":"Bass Staff TAB","slug":"bass-staff-tab","topic":"乐谱纸","use":"将低音谱与品位对应。","dev":"低音谱表与四线 TAB，每页 5 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 5 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=5&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=bass-score"},
+{"kind":"template","title":"4 mm 数学方格纸","term":"4 mm Graph Paper","slug":"4mm-graph-paper","topic":"方格纸","use":"适合分位书写和代数计算。","dev":"4 mm 正方格，线宽均匀，不分区。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 16 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=4&majorEvery=0&spacingUnit=mm"},
+{"kind":"template","title":"正负 50 坐标纸","term":"Coordinate Plane 50","slug":"coordinate-plane-50","topic":"坐标纸","use":"为较大数据集提供密集网格。","dev":"x 轴 -50 至 50，y 轴 -50 至 50，每 10 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=four&axisRange=50&showNumbers=true&majorEvery=10&xMin=-50&yMin=-50&yRange=50&labelEvery=10"},
+{"kind":"template","title":"积木搭建点阵纸","term":"Isometric Cube Paper","slug":"isometric-cube-paper","topic":"等轴测纸","use":"每个单位代表一块积木，补全被挡住的棱。","dev":"竖向点阵，等边三角形边长 15 mm。 默认 A4。","test":"三角形高度约 12.99 mm，核对三组方向。","href":"/isometric-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=15&isoStyle=dots&isoOrientation=vertical&dotSize=0.55&spacingUnit=mm"},
+{"kind":"generator","slug":"flashcard-generator","term":"Flashcard Generator","title":"双面记忆卡生成器","use":"批量输入问答对，打印后沿线裁成学习卡。","dev":"支持两列文本导入、每页行列数、单双面、翻边方向、裁切标记、超长文本换行。","test":"用带序号的 9 张卡验证长边与短边翻转，最后一页留空处仍正确配对。"},
+{"kind":"template","title":"精细点阵纸","term":"Fine Dot Grid","slug":"fine-dot-grid","topic":"点阵纸","use":"小图标、图案与窄字手帐排版。","dev":"方形排列，点距 3 mm，点径 0.3 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 3 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=square&spacing=3&dotSize=0.3"},
+{"kind":"template","slug":"vocabulary-flashcards","term":"Vocabulary Flashcards","title":"单词记忆卡","use":"正面放单词，背面写释义。","dev":"每页 2 列 4 行，正反两面，保留例句行。","test":"第 1 张和第 8 张双面打印后释义配对。","parent":"flashcard-generator","topic":"双面记忆卡"},
+{"kind":"template","title":"实验记录纸","term":"Cornell Lab Notes","slug":"cornell-lab-notes","topic":"康奈尔笔记","use":"左栏列变量，右栏画实验数据，底栏列结论。","dev":"方格笔记区（4 mm），提示栏 20%，总结区 45 mm。 默认 A4。","test":"左栏占可写宽度的 20%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=grid&cueWidth=20&summaryHeight=45&spacing=4&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=course&cueRuling=blank&summaryRuling=lined&summaryPitch=7&sectionLabels=true"},
+{"kind":"template","slug":"blank-index-cards","term":"Blank Index Cards","title":"空白索引卡","use":"裁切后手写知识点。","dev":"每页 2 列 3 行，单面，标题线与 5 条正文线。","test":"裁切后六张等大，线条止于卡内。","parent":"flashcard-generator","topic":"双面记忆卡"},
+{"kind":"template","title":"大写字母练习纸","term":"Uppercase Writing Paper","slug":"uppercase-writing-paper","topic":"英文书写纸","use":"用直笔大写字母从顶线写到基线。","dev":"三线，字高 14 mm，行间留白 6 mm，范字「E F H I L」。 默认 A4。","test":"范例行完整显示「E F H I L」，中线位于字高一半，基线色彩清晰。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=three&spacing=14&rowGap=6&midlineStyle=dashed&practiceText=E+F+H+I+L&lowercaseHeight=50&descenderDepth=7&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","slug":"multiplication-flashcards","term":"Multiplication Flashcards","title":"乘法速记卡","use":"看正面算式，翻面自测。","dev":"9 张一页，正面算式，背面乘积居中。","test":"每张卡的积均与对应算式匹配。","parent":"flashcard-generator","topic":"双面记忆卡"},
+{"kind":"template","title":"架子鼓谱","term":"Drum Sheet Music","slug":"drum-sheet-music","topic":"乐谱纸","use":"安排四小节节奏型。","dev":"打击乐谱号，4/4 拍，每页 9 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 9 组。每组 4 小节，逐行对齐。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=9&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=4%2F4&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=4&separateMargins=false&musicTemplate=drums"},
+{"kind":"template","slug":"revision-cards","term":"Revision Cards","title":"错题复习卡","use":"把错题和反思分面记录。","dev":"每页 4 张，正面题目，背面分错因与订正两区。","test":"翻面后题号相同，分区不压裁切线。","parent":"flashcard-generator","topic":"双面记忆卡"},
+{"kind":"template","title":"一英寸六角格","term":"Inch Hex Grid","slug":"inch-hex-grid","topic":"六边形纸","use":"配合一英寸圆形棋子检查格宽。","dev":"平顶，对边距 25.4 mm，不标坐标。 默认 A4。","test":"对边距约 25.4 mm，页面边缘只保留完整六边形。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=25.4&hexOrientation=flat&hexLabels=false&hexMeasure=flats&spacingUnit=mm"},
+{"kind":"template","title":"软笔英文练习纸","term":"Brush Lettering Paper","slug":"brush-lettering-paper","topic":"书法辅助线","use":"给粗笔下压和细笔提拉留出空间。","dev":"小写字身 10 mm，上下延伸各 1 倍，65° 斜线，间距 18 mm。 默认 A4。","test":"基线到腰线为 10 mm，以基线为准检查 65° 倾角。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=10&nibRuling=false&ascRatio=1&descRatio=1&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=true&slantAngle=65&slantSpacing=18&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"大字日记纸","term":"Handwriting Journal Paper","slug":"handwriting-journal-paper","topic":"横线纸","use":"给手写日期留白，正文使用宽间距。","dev":"12 mm 行距，左边线 15 mm，页首留白 28 mm，实线。 默认 A4。","test":"十个行距合计 120 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=12&ruleMargin=15&headingSpace=28&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"口字旁练习","term":"Chinese Mouth Components Worksheet","slug":"chinese-mouth-components-worksheet","topic":"中文练习纸","use":"用说话和饮食动作练习左窄右宽。","dev":"米字格，每行 6 格，全行描红。用字「口吃喝听」。 默认 A4。","test":"按去重后的 4 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E5%8F%A3%E5%90%83%E5%96%9D%E5%90%AC&chineseGrid=mi&chineseMode=tracing&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+mouth+components&chineseGridSize=large&chineseStrokeOrder=true&chineseHsk=false"},
+{"kind":"template","title":"6 mm 方格纸","term":"6 mm Graph Paper","slug":"6mm-graph-paper","topic":"方格纸","use":"保留较宽的数字和单位书写空间。","dev":"6 mm 正方格，线宽均匀，不分区。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 24 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=6&majorEvery=0&spacingUnit=mm"},
+{"kind":"template","title":"正坐标数据图","term":"First Quadrant 20","slug":"first-quadrant-20","topic":"坐标纸","use":"绘制 20 以内的计数折线。","dev":"x 轴 0 至 20，y 轴 0 至 20，每 2 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=first&axisRange=20&showNumbers=true&majorEvery=0&xMin=0&yMin=0&yRange=20&labelEvery=2"},
+{"kind":"template","title":"单线节奏谱","term":"Single Line Percussion","slug":"single-line-percussion","topic":"乐谱纸","use":"练习单个打击声部。","dev":"单线谱，四小节，每页 10 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 10 组。每组 4 小节，逐行对齐。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=10&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=4&separateMargins=false&musicTemplate=single-drum"},
+{"kind":"template","title":"大间距点阵纸","term":"Large Dot Grid","slug":"large-dot-grid","topic":"点阵纸","use":"用于儿童连线与对称练习。","dev":"方形排列，点距 15 mm，点径 1 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 15 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=square&spacing=15&dotSize=1"},
+{"kind":"template","title":"下伸字母练习纸","term":"Descender Practice Paper","slug":"descender-practice-paper","topic":"英文书写纸","use":"观察五个字母的尾部如何越过基线。","dev":"四线，字高 13 mm，行间留白 6 mm，范字「g j p q y」。 默认 A4。","test":"范例行完整显示「g j p q y」，基线以下保留 6.5 mm 尾笔区。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=four&spacing=13&rowGap=6&midlineStyle=dashed&practiceText=g+j+p+q+y&lowercaseHeight=50&descenderDepth=6.5&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"双边线笔记纸","term":"Double Margin Paper","slug":"double-margin-paper","topic":"横线纸","use":"左侧标序号，右侧写批改符号。","dev":"8 mm 行距，左边线 25 mm，页首留白 28 mm，实线，右边线 20 mm。 默认 A4。","test":"十个行距合计 80 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=8&ruleMargin=25&headingSpace=28&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=20&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"章节阅读笔记","term":"Cornell Reading Notes","slug":"cornell-reading-notes","topic":"康奈尔笔记","use":"左栏写章节问题，底部留出完整摘要区。","dev":"横线笔记区（8 mm），提示栏 35%，总结区 65 mm。 默认 A4。","test":"左栏占可写宽度的 35%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=lined&cueWidth=35&summaryHeight=65&spacing=8&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=topic&cueRuling=lined&summaryRuling=blank&summaryPitch=4&sectionLabels=true"},
+{"kind":"template","title":"8 mm 竖式纸","term":"8 mm Graph Paper","slug":"8mm-graph-paper","topic":"方格纸","use":"每格一位，标出进位数字的位置。","dev":"8 mm 正方格，线宽均匀，不分区。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 32 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=8&majorEvery=0&spacingUnit=mm"},
+{"kind":"generator","slug":"chord-diagram-generator","term":"Chord Diagram Generator","title":"和弦指法图生成器","use":"为弦乐器制作单个或成组指法图。","dev":"设置弦数、品数、起始品位、按弦点、横按、空弦及静音标记，支持多图排列。","test":"检查四弦和六弦布局、横按与单指共存、非第一品起始位置及分页。"},
+{"kind":"template","title":"三角拼布纸","term":"Triangle Quilt Paper","slug":"triangle-quilt-paper","topic":"等轴测纸","use":"每条边为半英寸，规划对称花样。","dev":"横向实线，等边三角形边长 12.7 mm。 默认 A4。","test":"三角形高度约 11 mm，核对三组方向。","href":"/isometric-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=12.7&isoStyle=lines&isoOrientation=horizontal&dotSize=0.55&spacingUnit=mm"},
+{"kind":"template","slug":"blank-guitar-chord-chart","term":"Blank Guitar Chord Chart","title":"空白吉他和弦图","use":"手写和弦名称和指法。","dev":"六弦五品，3 列 4 行，图上方留标题。","test":"12 个空图，品格和弦的数量正确。","parent":"chord-diagram-generator","topic":"和弦指法图"},
+{"kind":"template","title":"第二象限坐标纸","term":"Second Quadrant Grid","slug":"second-quadrant-grid","topic":"坐标纸","use":"练习横坐标为负的点。","dev":"x 轴 -10 至 0，y 轴 0 至 10，每 1 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=second&axisRange=0&showNumbers=true&majorEvery=0&xMin=-10&yMin=0&yRange=10&labelEvery=1"},
+{"kind":"template","slug":"ukulele-chord-chart","term":"Ukulele Chord Chart","title":"尤克里里指法图","use":"给四弦乐器记录和弦转换。","dev":"四弦四品，4 列 4 行，弦名 G C E A。","test":"每图有四条弦，弦名依次对齐。","parent":"chord-diagram-generator","topic":"和弦指法图"},
+{"kind":"template","title":"四声部合唱谱","term":"SATB Choir Paper","slug":"satb-choir-paper","topic":"乐谱纸","use":"排布女高、女低、男高、男低四声部。","dev":"SATB，附歌词线，每页 2 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 2 组。检查歌词线与相邻声部没有重叠。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=2&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=true&printPartNames=true&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=satb"},
+{"kind":"template","slug":"movable-chord-shapes","term":"Movable Chord Shapes","title":"移动和弦练习图","use":"在不同把位记录相同的和弦形状。","dev":"六弦四品，起始品 5，左侧标品号，2 列 4 行。","test":"第五品无琴枕粗线，标号从 5 开始。","parent":"chord-diagram-generator","topic":"和弦指法图"},
+{"kind":"template","title":"微型蜂巢纸","term":"Small Hex Grid","slug":"small-hex-grid","topic":"六边形纸","use":"规划小尺寸拼接图案。","dev":"尖顶，边长 4 mm，不标坐标。 默认 A4。","test":"对边距约 6.93 mm，页面边缘只保留完整六边形。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=4&hexOrientation=pointy&hexLabels=false&hexMeasure=side&spacingUnit=mm"},
+{"kind":"template","title":"单线手写练习纸","term":"Monoline Lettering Paper","slug":"monoline-lettering-paper","topic":"书法辅助线","use":"练习均匀字高与直立字形。","dev":"小写字身 5 mm，上下延伸各 1 倍，90° 斜线，间距 8 mm。 默认 A4。","test":"基线到腰线为 5 mm，以基线为准检查 90° 倾角。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=5&nibRuling=false&ascRatio=1&descRatio=1&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=true&slantAngle=90&slantSpacing=8&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"上学日常词组","term":"Chinese School Day Worksheet","slug":"chinese-school-day-worksheet","topic":"中文练习纸","use":"从上学到读写，连成短句。","dev":"方格，每行 8 格，范字后留白。用字「上学看书写字」。 默认 A4。","test":"按去重后的 6 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E4%B8%8A%E5%AD%A6%E7%9C%8B%E4%B9%A6%E5%86%99%E5%AD%97&chineseGrid=square&chineseMode=writing&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+school+day&chineseGridSize=medium&chineseStrokeOrder=true&chineseHsk=false"},
+{"kind":"template","title":"诗歌创作纸","term":"Poetry Writing Paper","slug":"poetry-writing-paper","topic":"横线纸","use":"十四行诗逐行誊写，顶部留标题。","dev":"14 mm 行距，无左边线，页首留白 32 mm，实线，共 14 行。 默认 A4。","test":"十个行距合计 140 mm。核对只有 14 行。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=14&ruleMargin=0&headingSpace=32&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=14&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"大格计数纸","term":"Large Square Graph Paper","slug":"large-square-graph-paper","topic":"方格纸","use":"用实物做二十毫米单位的面积演示。","dev":"20 mm 正方格，线宽均匀，不分区。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 80 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=20&majorEvery=0&spacingUnit=mm"},
+{"kind":"template","title":"三声部混声谱","term":"Sab Choir Paper","slug":"sab-choir-paper","topic":"乐谱纸","use":"用于女高、女低和男低三部排练。","dev":"SAB，附歌词线，每页 3 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 3 组。检查歌词线与相邻声部没有重叠。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=3&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=true&printPartNames=true&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=sab"},
+{"kind":"template","title":"上伸字母练习纸","term":"Ascender Practice Paper","slug":"ascender-practice-paper","topic":"英文书写纸","use":"突出竖笔和字身的相对高度。","dev":"三线，字高 12 mm，行间留白 6 mm，浅黄小写区，范字「b d h k l」。 默认 A4。","test":"范例行完整显示「b d h k l」，中线位于字高一半，基线色彩清晰。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=three&spacing=12&rowGap=6&midlineStyle=dashed&practiceText=b+d+h+k+l&lowercaseHeight=50&descenderDepth=6&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=true&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"粗点定位纸","term":"Bold Dot Grid","slug":"bold-dot-grid","topic":"点阵纸","use":"为低对比度复印件保留清晰定位点。","dev":"方形排列，点距 4 mm，点径 0.9 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 4 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=square&spacing=4&dotSize=0.9"},
+{"kind":"template","title":"第三象限坐标纸","term":"Third Quadrant Grid","slug":"third-quadrant-grid","topic":"坐标纸","use":"练习两个坐标都为负的点。","dev":"x 轴 -10 至 0，y 轴 -10 至 0，每 1 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=third&axisRange=0&showNumbers=true&majorEvery=0&xMin=-10&yMin=-10&yRange=0&labelEvery=1"},
+{"kind":"template","title":"考前提问笔记","term":"Cornell Study Guide","slug":"cornell-study-guide","topic":"康奈尔笔记","use":"左右都带横线，遮住答案栏复习。","dev":"横线笔记区（9 mm），提示栏 35%，不留总结区。 默认 A4。","test":"左栏占可写宽度的 35%，正文延伸到底部，不显示总结标题。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=lined&cueWidth=35&summaryHeight=0&spacing=9&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=topic&cueRuling=lined&summaryRuling=blank&summaryPitch=4&sectionLabels=true"},
+{"kind":"template","title":"英文听写订正纸","term":"Dictation Paper","slug":"dictation-paper","topic":"横线纸","use":"左边写题号，右边留足订正空间。","dev":"12 mm 行距，左边线 18 mm，页首留白 28 mm，实线，右边线 45 mm，共 18 行。 默认 A4。","test":"十个行距合计 120 mm。核对只有 18 行。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=12&ruleMargin=18&headingSpace=28&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=45&rulingStyle=solid&maxLines=18&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"女声合唱谱","term":"Ssa Choir Paper","slug":"ssa-choir-paper","topic":"乐谱纸","use":"区分两行女高和一行女低。","dev":"SSA，附歌词线，每页 3 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 3 组。检查歌词线与相邻声部没有重叠。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=3&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=true&printPartNames=true&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=ssa"},
+{"kind":"template","title":"探险地图索引纸","term":"Hex Crawl Paper","slug":"hex-crawl-paper","topic":"六边形纸","use":"按行列号记录地图地点与行程。","dev":"尖顶，边长 12 mm，标注列号与行号。 默认 A4。","test":"对边距约 20.78 mm，从 01-01 开始，核对错列编号。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=12&hexOrientation=pointy&hexLabels=true&hexMeasure=side&spacingUnit=mm"},
+{"kind":"template","title":"像素画填色纸","term":"Pixel Art Graph Paper","slug":"pixel-art-graph-paper","topic":"方格纸","use":"每八格一组，按块临摹小图标。","dev":"5 mm 正方格，每 8 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 8 格均为 40 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=5&majorEvery=8&spacingUnit=mm"},
+{"kind":"generator","slug":"notebook-generator","term":"Notebook Generator","title":"笔记本生成器","use":"将多种现有纸张组合为可装订的一份 PDF。","dev":"设置封面、目录、章节顺序、内页类型、页数、页码和双面镜像内边距。","test":"生成两章不同内页，核对总页数、目录起始页、奇偶边距和空白补页。"},
+{"kind":"template","title":"现代英文书法纸","term":"Modern Calligraphy Paper","slug":"modern-calligraphy-paper","topic":"书法辅助线","use":"练习长尾笔和倾斜连笔。","dev":"小写字身 7 mm，上下延伸各 1.5 倍，60° 斜线，间距 15 mm。 默认 A4。","test":"基线到腰线为 7 mm，以基线为准检查 60° 倾角。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=7&nibRuling=false&ascRatio=1.5&descRatio=1.5&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=true&slantAngle=60&slantSpacing=15&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","slug":"course-notebook","term":"Course Notebook","title":"课程笔记本","use":"按课程和章节整理课堂记录。","dev":"1 页封面、1 页目录、3 章各 6 页康奈尔笔记。","test":"合计 20 页，各章从第 3、9、15 页开始。","parent":"notebook-generator","topic":"笔记本"},
+{"kind":"template","title":"立体像素点纸","term":"Isometric Pixel Paper","slug":"isometric-pixel-paper","topic":"等轴测纸","use":"绘制微型等轴测图标。","dev":"竖向点阵，等边三角形边长 4 mm。 默认 A4。","test":"三角形高度约 3.46 mm，核对三组方向。","href":"/isometric-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=4&isoStyle=dots&isoOrientation=vertical&dotSize=0.55&spacingUnit=mm"},
+{"kind":"template","slug":"project-logbook","term":"Project Logbook","title":"项目日志本","use":"方格页画图，相邻横线页记录项目决定。","dev":"2 页前言后交替插入方格与横线各 8 页。","test":"核对 18 页和装订方向，图文成对。","parent":"notebook-generator","topic":"笔记本"},
+{"kind":"template","title":"东南西北定位练习","term":"Chinese Compass Worksheet","slug":"chinese-compass-worksheet","topic":"中文练习纸","use":"根据方位标注手绘地图。","dev":"米字格，每行 6 格，范字后留白。用字「东南西北」。 默认 A4。","test":"按去重后的 4 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E4%B8%9C%E5%8D%97%E8%A5%BF%E5%8C%97&chineseGrid=mi&chineseMode=writing&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+compass&chineseGridSize=large&chineseStrokeOrder=true&chineseHsk=false"},
+{"kind":"template","slug":"travel-journal","term":"Travel Journal","title":"旅行日记本","use":"地图、草图与行程文字交替记录。","dev":"封面和索引各 1 页，7 组点阵加横线内页。","test":"PDF 为 16 页，七组内页均有页码。","parent":"notebook-generator","topic":"笔记本"},
+{"kind":"template","title":"易混字母辨写纸","term":"Mirror Letter Practice","slug":"mirror-letter-practice","topic":"英文书写纸","use":"比较 b 和 d、p 和 q 的朝向。","dev":"四线，字高 15 mm，行间留白 6 mm，范字「b d p q」。 默认 A4。","test":"范例行完整显示「b d p q」，基线以下保留 7.5 mm 尾笔区。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=four&spacing=15&rowGap=6&midlineStyle=dashed&practiceText=b+d+p+q&lowercaseHeight=50&descenderDepth=7.5&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"第四象限坐标纸","term":"Fourth Quadrant Grid","slug":"fourth-quadrant-grid","topic":"坐标纸","use":"记录向下变化的负值。","dev":"x 轴 0 至 10，y 轴 -10 至 0，每 1 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=fourth&axisRange=10&showNumbers=true&majorEvery=0&xMin=0&yMin=-10&yRange=0&labelEvery=1"},
+{"kind":"template","title":"合唱与钢琴谱","term":"SATB Piano Score","slug":"satb-piano-score","topic":"乐谱纸","use":"四声部与伴奏合练。","dev":"合唱四部及钢琴两行，每页 2 组，线距 1.5 mm。 默认 A4。","test":"两种纸型都应完整排下 2 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=2&staffSpacing=1.5&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=true&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=satb-piano"},
+{"kind":"template","title":"黄色便笺纸","term":"Legal Pad Paper","slug":"legal-pad-paper","topic":"横线纸","use":"仿黄色便笺本，提供白底省墨设置说明。","dev":"11/32 英寸（8.73 mm）行距，左边线 30 mm，页首留白 30 mm，实线。 默认 A4。","test":"十个行距合计 87.31 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23fff9ca&margin=0&lineWeightPt=0.5&spacing=8.73125&ruleMargin=30&headingSpace=30&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=in"},
+{"kind":"template","title":"半英寸点阵纸","term":"Half Inch Dot Grid","slug":"half-inch-dot-grid","topic":"点阵纸","use":"用半英寸间距规划拼布图样。","dev":"方形排列，点距 12.7 mm，点径 0.65 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 12.7 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=square&spacing=12.7&dotSize=0.65"},
+{"kind":"template","title":"十字绣图纸","term":"Cross Stitch Paper","slug":"cross-stitch-paper","topic":"方格纸","use":"按十格分区记录针数，附针数换算示例。","dev":"3 mm 正方格，每 10 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 10 格均为 30 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=3&majorEvery=10&spacingUnit=mm"},
+{"kind":"template","title":"课堂速写笔记","term":"Cornell Sketch Notes","slug":"cornell-sketch-notes","topic":"康奈尔笔记","use":"左栏记概念，右侧用大点阵画流程图。","dev":"点阵笔记区（8 mm），提示栏 20%，总结区 30 mm。 默认 A4。","test":"左栏占可写宽度的 20%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=dot&cueWidth=20&summaryHeight=30&spacing=8&dotSize=0.65&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=none&cueRuling=blank&summaryRuling=blank&summaryPitch=4&sectionLabels=true"},
+{"kind":"template","title":"管风琴谱","term":"Organ Manuscript","slug":"organ-manuscript","topic":"乐谱纸","use":"上下键盘和脚键盘分行。","dev":"三行含脚键盘，每页 4 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 4 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=4&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=organ"},
+{"kind":"template","title":"六角拼布样纸","term":"Hex Quilt Template","slug":"hex-quilt-template","topic":"六边形纸","use":"边长 20 mm，按线裁出拼布纸样。","dev":"平顶，边长 20 mm，不标坐标。 默认 A4。","test":"对边距约 34.64 mm，页面边缘只保留完整六边形。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=20&hexOrientation=flat&hexLabels=false&hexMeasure=side&spacingUnit=mm"},
+{"kind":"template","title":"黑字体辅助纸","term":"Blackletter Guidelines","slug":"blackletter-guidelines","topic":"书法辅助线","use":"用直立细分线保持竖笔间隔。","dev":"小写字身 10 mm，上下延伸各 0.5 倍，90° 斜线，间距 5 mm。 默认 A4。","test":"基线到腰线为 10 mm，以基线为准检查 90° 倾角。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=10&nibRuling=true&ascRatio=0.5&descRatio=0.5&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=true&slantAngle=90&slantSpacing=5&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"无刻度正坐标纸","term":"Blank First Quadrant","slug":"blank-first-quadrant","topic":"坐标纸","use":"让学生按实验数据自定刻度。","dev":"x 轴 0 至 15，y 轴 0 至 15，隐藏数字。 默认 A4。","test":"横纵单位等长，保留轴线与方向箭头，原点无数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=first&axisRange=15&showNumbers=false&majorEvery=0&xMin=0&yMin=0&yRange=15&labelEvery=0"},
+{"kind":"template","title":"方位反义词配对","term":"Chinese Paired Opposites Worksheet","slug":"chinese-paired-opposites-worksheet","topic":"中文练习纸","use":"两两配对并用动作表示相反方向。","dev":"方格，每行 8 格，逐步减少描红。用字「上下左右前后里外」。 默认 A4。","test":"按去重后的 8 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E4%B8%8A%E4%B8%8B%E5%B7%A6%E5%8F%B3%E5%89%8D%E5%90%8E%E9%87%8C%E5%A4%96&chineseGrid=square&chineseMode=progressive&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+paired+opposites&chineseGridSize=medium&chineseStrokeOrder=true&chineseHsk=false"},
+{"kind":"template","title":"数字书写纸","term":"Number Writing Paper","slug":"number-writing-paper","topic":"英文书写纸","use":"按顺序抄写十个阿拉伯数字。","dev":"三线，字高 11 mm，行间留白 6 mm，范字「0123456789」。 默认 A4。","test":"范例行完整显示「0123456789」，中线位于字高一半，基线色彩清晰。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=three&spacing=11&rowGap=6&midlineStyle=dashed&practiceText=0123456789&lowercaseHeight=50&descenderDepth=5.5&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"词条索引纸","term":"Ruled Index Sheet","slug":"ruled-index-sheet","topic":"横线纸","use":"左栏记字母索引，右栏记页码。","dev":"7 mm 行距，左边线 16 mm，页首留白 18 mm，实线，右边线 18 mm。 默认 A4。","test":"十个行距合计 70 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=7&ruleMargin=16&headingSpace=18&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=18&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"generator","slug":"polar-graph-generator","term":"Polar Graph Generator","title":"极坐标纸生成器","use":"按同心圆和角度射线绘制极坐标函数。","dev":"设置半径分区、角度步长、角度或弧度标注、起始方向和每页图数。提供特殊角组合选项。","test":"检查 0° 与 360° 不重叠、π 与 180° 对应，圆形打印无拉伸。"},
+{"kind":"template","title":"房间布局纸","term":"Floor Plan Paper","slug":"floor-plan-paper","topic":"方格纸","use":"按 1 比 50 绘制家具，四小格表示一米。","dev":"5 mm 正方格，每 4 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 20 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=5&majorEvery=4&spacingUnit=mm"},
+{"kind":"template","slug":"unit-circle-worksheet","term":"Unit Circle Worksheet","title":"单位圆练习纸","use":"手填特殊角的弧度和坐标。","dev":"单圆，标出 30° 与 45° 的倍数，外圈留答案位。","test":"四个轴向位置只标一次，答案位不相交。","parent":"polar-graph-generator","topic":"极坐标纸"},
+{"kind":"template","title":"室内轴测纸","term":"Isometric Room Grid","slug":"isometric-room-grid","topic":"等轴测纸","use":"每格代表一段墙长，标出门窗和高度。","dev":"竖向实线，等边三角形边长 10 mm。 默认 A4。","test":"三角形高度约 8.66 mm，核对三组方向。","href":"/isometric-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=10&isoStyle=lines&isoOrientation=vertical&dotSize=0.55&spacingUnit=mm"},
+{"kind":"template","slug":"radian-polar-grid","term":"Radian Polar Grid","title":"弧度极坐标纸","use":"按 π 的分数标出极角。","dev":"每 π/6 一条射线，10 个半径分区。","test":"12 条射线，分数约分且原点唯一。","parent":"polar-graph-generator","topic":"极坐标纸"},
+{"kind":"template","title":"声乐钢琴伴奏谱","term":"Voice Piano Score","slug":"voice-piano-score","topic":"乐谱纸","use":"上行记旋律及歌词，下方记伴奏。","dev":"声乐加钢琴大谱表，每页 4 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 4 组。检查歌词线与相邻声部没有重叠。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=4&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=true&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=voice-piano"},
+{"kind":"template","slug":"four-polar-grids","term":"Four Polar Grids","title":"四图极坐标练习","use":"同页比较四条极坐标曲线。","dev":"2 × 2 排列，15° 一条射线，5 圈。","test":"四个圆等大，标注不跨区。","parent":"polar-graph-generator","topic":"极坐标纸"},
+{"kind":"template","title":"蜂巢点阵纸","term":"Hex Dot Grid","slug":"hex-dot-grid","topic":"点阵纸","use":"按相邻六个点描画蜂巢边线。","dev":"三角排列，点距 8 mm，点径 0.55 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 6.93 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=triangular&spacing=8&dotSize=0.55"},
+{"kind":"template","title":"数学错题笔记","term":"Cornell Math Notes","slug":"cornell-math-notes","topic":"康奈尔笔记","use":"左侧记错因，方格区重新演算。","dev":"方格笔记区（7 mm），提示栏 30%，总结区 40 mm。 默认 A4。","test":"左栏占可写宽度的 30%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=grid&cueWidth=30&summaryHeight=40&spacing=7&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=topic&cueRuling=blank&summaryRuling=grid&summaryPitch=7&sectionLabels=true"},
+{"kind":"template","title":"正负 12 坐标纸","term":"Coordinate Plane 12","slug":"coordinate-plane-12","topic":"坐标纸","use":"练习按 2、3、4 或 6 倍数取点。","dev":"x 轴 -12 至 12，y 轴 -12 至 12，每 2 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=four&axisRange=12&showNumbers=true&majorEvery=0&xMin=-12&yMin=-12&yRange=12&labelEvery=2"},
+{"kind":"template","title":"歌词草稿纸","term":"Music Lyrics Paper","slug":"music-lyrics-paper","topic":"横线纸","use":"短句分行，每页安排 16 行歌词。","dev":"13 mm 行距，左边线 20 mm，页首留白 30 mm，实线，共 16 行。 默认 A4。","test":"十个行距合计 130 mm。核对只有 16 行。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=13&ruleMargin=20&headingSpace=30&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=16&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"花园种植格纸","term":"Garden Layout Grid","slug":"garden-layout-grid","topic":"方格纸","use":"四小格划为一畦，标注植物间距。","dev":"12.7 mm 正方格，每 4 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 50.8 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=12.7&majorEvery=4&spacingUnit=in"},
+{"kind":"template","title":"初学者大五线谱","term":"Large Staff Paper","slug":"large-staff-paper","topic":"乐谱纸","use":"给初学者更多画音符的空间。","dev":"五条宽间距谱线，每页 6 组，线距 4 mm。 默认 A4。","test":"两种纸型都应完整排下 6 组。核对首组和末组的谱号、线数与留白。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=6&staffSpacing=4&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=blank"},
+{"kind":"template","title":"对边一厘米蜂巢纸","term":"Centimeter Hex Grid","slug":"centimeter-hex-grid","topic":"六边形纸","use":"按对边距离测量蜂巢结构。","dev":"尖顶，对边距 10 mm，不标坐标。 默认 A4。","test":"对边距约 10 mm，页面边缘只保留完整六边形。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=10&hexOrientation=pointy&hexLabels=false&hexMeasure=flats&spacingUnit=mm"},
+{"kind":"template","title":"元音大小写练习纸","term":"Vowel Practice Paper","slug":"vowel-practice-paper","topic":"英文书写纸","use":"将同一元音的大小写配对书写。","dev":"三线，字高 10 mm，行间留白 6 mm，范字「Aa Ee Ii Oo Uu」。 默认 A4。","test":"范例行完整显示「Aa Ee Ii Oo Uu」，中线位于字高一半，基线色彩清晰。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=three&spacing=10&rowGap=6&midlineStyle=dashed&practiceText=Aa+Ee+Ii+Oo+Uu&lowercaseHeight=50&descenderDepth=5&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"小字书法纸","term":"Mini Calligraphy Guides","slug":"mini-calligraphy-guides","topic":"书法辅助线","use":"钢笔小字在密集行间控制升降笔。","dev":"小写字身 3 mm，上下延伸各 1.5 倍，55° 斜线，间距 7 mm。 默认 A4。","test":"基线到腰线为 3 mm，以基线为准检查 55° 倾角。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=3&nibRuling=false&ascRatio=1.5&descRatio=1.5&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=true&slantAngle=55&slantSpacing=7&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"农场识字纸","term":"Chinese Farm Worksheet","slug":"chinese-farm-worksheet","topic":"中文练习纸","use":"看图标出农场动物与田地。","dev":"田字格，每行 8 格，全行描红。用字「田牛羊马兔」。 默认 A4。","test":"按去重后的 5 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E7%94%B0%E7%89%9B%E7%BE%8A%E9%A9%AC%E5%85%94&chineseGrid=tian&chineseMode=tracing&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+farm&chineseGridSize=medium&chineseStrokeOrder=true&chineseHsk=false"},
+{"kind":"template","title":"双语生词纸","term":"Two Column Vocabulary Paper","slug":"two-column-vocabulary-paper","topic":"横线纸","use":"左栏写外语，盖住右侧译文自测。","dev":"10 mm 行距，左边线 60 mm，页首留白 25 mm，实线。 默认 A4。","test":"十个行距合计 100 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=10&ruleMargin=60&headingSpace=25&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"四小节旋律纸","term":"Four Bar Music Paper","slug":"four-bar-music-paper","topic":"乐谱纸","use":"为乐句练习预分小节。","dev":"高音谱号，4/4 拍，每页 8 组，线距 2.5 mm。 默认 A4。","test":"两种纸型都应完整排下 8 组。每组 4 小节，逐行对齐。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=8&staffSpacing=2.5&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=4%2F4&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=4&separateMargins=false&musicTemplate=treble"},
+{"kind":"template","title":"公制工程方格纸","term":"Metric Engineering Paper","slug":"metric-engineering-paper","topic":"方格纸","use":"两格为一厘米，方便快速标注比例。","dev":"5 mm 正方格，每 2 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 2 格均为 10 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=5&majorEvery=2&spacingUnit=mm"},
+{"kind":"template","title":"纵向函数坐标纸","term":"Vertical Coordinate Grid","slug":"vertical-coordinate-grid","topic":"坐标纸","use":"为斜率较大的直线留出高度。","dev":"x 轴 -5 至 5，y 轴 -10 至 10，每 1 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=four&axisRange=5&showNumbers=true&majorEvery=0&xMin=-5&yMin=-10&yRange=10&labelEvery=1"},
+{"kind":"generator","slug":"log-graph-generator","term":"Log Graph Generator","title":"对数坐标纸生成器","use":"用同一工具切换半对数和双对数坐标。","dev":"为两个轴分别配置线性或十进对数刻度、数量级范围、主次网格和标注密度。","test":"验证相邻十倍区间等宽，禁止对数轴从零或负值起步。"},
+{"kind":"template","title":"三角纹样点纸","term":"Triangle Pattern Dots","slug":"triangle-pattern-dots","topic":"等轴测纸","use":"连接稀疏定位点，练习旋转对称。","dev":"横向点阵，等边三角形边长 20 mm。 默认 A4。","test":"三角形高度约 17.32 mm，核对三组方向。","href":"/isometric-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=20&isoStyle=dots&isoOrientation=horizontal&dotSize=0.55&spacingUnit=mm"},
+{"kind":"template","slug":"semi-log-paper","term":"Semi Log Paper","title":"半对数坐标纸","use":"横轴记录时间，纵轴表示指数变化。","dev":"x 从 0 至 10 等分，y 从 1 至 1000 按对数分布。","test":"纵向三个数量级高度相同。","parent":"log-graph-generator","topic":"对数坐标纸"},
+{"kind":"template","title":"串珠错位图纸","term":"Bead Design Grid","slug":"bead-design-grid","topic":"点阵纸","use":"用交错行规划珠子配色。","dev":"三角排列，点距 4 mm，点径 0.85 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 3.46 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=triangular&spacing=4&dotSize=0.85"},
+{"kind":"template","slug":"log-log-paper","term":"Log Log Paper","title":"双对数坐标纸","use":"在两轴比较幂律关系。","dev":"两轴均从 1 至 100，主线按 10 倍加粗。","test":"检查 1、10、100 在两轴的位置。","parent":"log-graph-generator","topic":"对数坐标纸"},
+{"kind":"template","title":"听力精听笔记","term":"Cornell Language Notes","slug":"cornell-language-notes","topic":"康奈尔笔记","use":"左侧列时间码，右侧写逐句听写。","dev":"横线笔记区（10 mm），提示栏 18%，总结区 35 mm。 默认 A4。","test":"左栏占可写宽度的 18%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=lined&cueWidth=18&summaryHeight=35&spacing=10&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=topic&cueRuling=lined&summaryRuling=blank&summaryPitch=4&sectionLabels=true"},
+{"kind":"template","slug":"log-frequency-paper","term":"Log Frequency Paper","title":"频率响应图纸","use":"横轴显示跨数量级的频率。","dev":"横轴 10 至 10000 Hz 对数分布，纵轴 -60 至 20 dB 线性分布。","test":"频率轴三个数量级等宽，纵轴零线可辨。","parent":"log-graph-generator","topic":"对数坐标纸"},
+{"kind":"template","title":"连笔书写纸","term":"Cursive Practice Paper","slug":"cursive-practice-paper","topic":"英文书写纸","use":"为连笔的上下回环保留间距。","dev":"四线，字高 8 mm，行间留白 8 mm。 默认 A4。","test":"基线以下保留 4 mm 尾笔区。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=four&spacing=8&rowGap=8&midlineStyle=dashed&practiceText=&lowercaseHeight=50&descenderDepth=4&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=false&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"圆舞曲钢琴谱","term":"Piano Waltz Paper","slug":"piano-waltz-paper","topic":"乐谱纸","use":"用三拍子写钢琴小曲。","dev":"钢琴大谱表，3/4 拍，每页 5 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 5 组。每组 4 小节，逐行对齐。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=5&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=3%2F4&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=4&separateMargins=false&musicTemplate=piano"},
+{"kind":"template","title":"大格六角填色纸","term":"Hex Coloring Page","slug":"hex-coloring-page","topic":"六边形纸","use":"使用较大空格设计重复配色。","dev":"尖顶，边长 25 mm，不标坐标。 默认 A4。","test":"对边距约 43.3 mm，页面边缘只保留完整六边形。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=25&hexOrientation=pointy&hexLabels=false&hexMeasure=side&spacingUnit=mm"},
+{"kind":"template","title":"大字铜版体纸","term":"Large Copperplate Paper","slug":"large-copperplate-paper","topic":"书法辅助线","use":"放大基本笔画，供初学者检查椭圆形。","dev":"小写字身 9 mm，上下延伸各 2 倍，55° 斜线，间距 18 mm。 默认 A4。","test":"基线到腰线为 9 mm，以基线为准检查 55° 倾角。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=9&nibRuling=false&ascRatio=2&descRatio=2&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=true&slantAngle=55&slantSpacing=18&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"打孔活页横线纸","term":"Binder Refill Paper","slug":"binder-refill-paper","topic":"横线纸","use":"给装订孔留出独立安全区。","dev":"8 mm 行距，左边线 20 mm，页首留白 22 mm，实线。 默认 A4。","test":"十个行距合计 80 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=15&lineWeightPt=0.5&spacing=8&ruleMargin=20&headingSpace=22&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"年月日书写纸","term":"Chinese Date Writing Worksheet","slug":"chinese-date-writing-worksheet","topic":"中文练习纸","use":"抄写中文日期的年、月、日和星期。","dev":"方格，每行 8 格，范字后留白。用字「年月日星期」。 默认 A4。","test":"按去重后的 5 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E5%B9%B4%E6%9C%88%E6%97%A5%E6%98%9F%E6%9C%9F&chineseGrid=square&chineseMode=writing&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+date+writing&chineseGridSize=medium&chineseStrokeOrder=true&chineseHsk=false"},
+{"kind":"template","title":"1/16 英寸精细网格","term":"Sixteenth Inch Grid","slug":"sixteenth-inch-grid","topic":"方格纸","use":"细小零件测绘，每四格四分之一英寸。","dev":"1.59 mm 正方格，每 4 格加粗一次。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 6.35 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.3&spacing=1.5875&majorEvery=4&spacingUnit=in"},
+{"kind":"template","title":"横向函数坐标纸","term":"Horizontal Coordinate Grid","slug":"horizontal-coordinate-grid","topic":"坐标纸","use":"观察横轴较长区间中的变化。","dev":"x 轴 -15 至 15，y 轴 -5 至 5，每 2 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=four&axisRange=15&showNumbers=true&majorEvery=0&xMin=-15&yMin=-5&yRange=5&labelEvery=2"},
+{"kind":"template","title":"六八拍节奏纸","term":"Six Eight Rhythm Paper","slug":"six-eight-rhythm-paper","topic":"乐谱纸","use":"练习复拍子节奏分组。","dev":"打击乐谱号，6/8 拍，每页 8 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 8 组。每组 3 小节，逐行对齐。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=8&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=6%2F8&repeatSigns=first&musicHeading=false&lyricLine=false&printPartNames=false&systemGapMode=auto&systemGap=12&measures=3&separateMargins=false&musicTemplate=drums"},
+{"kind":"template","title":"界面草图点阵纸","term":"Wireframe Dot Grid","slug":"wireframe-dot-grid","topic":"点阵纸","use":"用六毫米单位安排界面栅格。","dev":"方形排列，点距 6 mm，点径 0.35 mm，边距 12 mm。 默认 A4。","test":"相邻两行间距约 6 mm，检查边缘没有半个点。","href":"/dot-grid-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&dotLayout=square&spacing=6&dotSize=0.35"},
+{"kind":"template","title":"一年级书写纸","term":"First Grade Writing Paper","slug":"first-grade-writing-paper","topic":"英文书写纸","use":"在浅色区写小写字母，保留尾笔空间。","dev":"四线，字高 15.875 mm，行间留白 8 mm，浅黄小写区。 默认 A4。","test":"基线以下保留 7.9375 mm 尾笔区。","href":"/handwriting-paper?size=a4&pageCount=1&orientation=portrait&color=%2384a2c6&background=%23ffffff&margin=12&lineWeightPt=0.5&practiceRuling=four&spacing=15.875&rowGap=8&midlineStyle=dashed&practiceText=&lowercaseHeight=50&descenderDepth=7.9375&topLineStyle=solid&baselineStyle=solid&bottomLineStyle=solid&baselineColor=%23c56b72&highlightLowercase=true&highlightColor=%23fff2d8&letterBoxes=false&boxWidth=10&boxSpacers=false&boxLineStyle=dotted"},
+{"kind":"template","title":"阅读摘抄纸","term":"Reading Log Paper","slug":"reading-log-paper","topic":"横线纸","use":"左侧记原书页码，右侧记摘录。","dev":"8 mm 行距，左边线 17 mm，页首留白 30 mm，实线。 默认 A4。","test":"十个行距合计 80 mm。确认页首和边线不会遮挡正文。","href":"/lined-paper?size=a4&pageCount=1&orientation=portrait&color=%2391add0&background=%23ffffff&margin=0&lineWeightPt=0.5&spacing=8&ruleMargin=17&headingSpace=30&marginColor=%23d79099&rightMarginColor=%23d79099&rightGuide=0&rulingStyle=solid&maxLines=0&separateMargins=false&spacingUnit=mm"},
+{"kind":"template","title":"研究文献卡","term":"Cornell Research Notes","slug":"cornell-research-notes","topic":"康奈尔笔记","use":"左栏摘录来源，底栏整理引用与待查问题。","dev":"空白笔记区，提示栏 35%，总结区 55 mm。 默认 A4。","test":"左栏占可写宽度的 35%，总结区和笔记区分隔清晰。","href":"/cornell-notes?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&noteStyle=blank&cueWidth=35&summaryHeight=55&spacing=8&dotSize=0.5&dividerStyle=solid&dividerThicknessPt=0.75&dividerColor=%23535953&noteHeader=topic&cueRuling=lined&summaryRuling=lined&summaryPitch=8&sectionLabels=true"},
+{"kind":"template","title":"3/4 英寸方格纸","term":"Three Quarter Inch Grid","slug":"three-quarter-inch-grid","topic":"方格纸","use":"低年级大字算式，单格放一个数字。","dev":"19.05 mm 正方格，线宽均匀，不分区。 默认 A4。","test":"原尺寸打印，横竖各 4 格均为 76.2 mm。","href":"/?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=19.05&majorEvery=0&spacingUnit=in"},
+{"kind":"generator","slug":"storyboard-generator","term":"Storyboard Generator","title":"分镜纸生成器","use":"为短片、动画和漫画自定义画框与文字栏。","dev":"按行列、画幅比例、镜号、对白行数和页数排版，保持画框宽高比。","test":"核对 16:9、4:3、1:1 三种画幅，连续两页镜号不重置，留白不裁切。"},
+{"kind":"template","title":"精细三角格纸","term":"Fine Triangle Paper","slug":"fine-triangle-paper","topic":"等轴测纸","use":"用细格描绘镶嵌纹理。","dev":"横向实线，等边三角形边长 4 mm。 默认 A4。","test":"三角形高度约 3.46 mm，核对三组方向。","href":"/isometric-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=4&isoStyle=lines&isoOrientation=horizontal&dotSize=0.55&spacingUnit=mm"},
+{"kind":"template","slug":"six-panel-storyboard","term":"Six Panel Storyboard","title":"六格故事板","use":"把场景拆成六个连续镜头。","dev":"2 列 3 行，4:3 画幅，每格两行描述。","test":"6 个镜号齐全，描述行不碰下个画框。","parent":"storyboard-generator","topic":"分镜纸"},
+{"kind":"template","title":"坐标连点画纸","term":"Coordinate Drawing Grid","slug":"coordinate-drawing-grid","topic":"坐标纸","use":"按四格分区绘制对称点阵图。","dev":"x 轴 -16 至 16，y 轴 -16 至 16，每 2 个单位标数。 默认 A4。","test":"横纵单位等长，原点只标一次，检查端点数字。","href":"/coordinate-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&quadrants=four&axisRange=16&showNumbers=true&majorEvery=4&xMin=-16&yMin=-16&yRange=16&labelEvery=2"},
+{"kind":"template","slug":"widescreen-storyboard","term":"Widescreen Storyboard","title":"宽屏分镜纸","use":"横向构图并记录镜头运动。","dev":"16:9 画幅，单列 3 格，每格 3 行备注。","test":"画框宽高比与导出一致，末格说明完整。","parent":"storyboard-generator","topic":"分镜纸"},
+{"kind":"template","title":"歌曲创作谱纸","term":"Songwriting Paper","slug":"songwriting-paper","topic":"乐谱纸","use":"按单行旋律配写歌词。","dev":"标题栏及歌词线，每页 7 组，线距 2 mm。 默认 A4。","test":"两种纸型都应完整排下 7 组。检查歌词线与相邻声部没有重叠。","href":"/music-staff-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&staffCount=7&staffSpacing=2&staffLayout=standard&tabStrings=6&clef=none&keyFifths=0&meter=none&repeatSigns=first&musicHeading=true&lyricLine=true&printPartNames=false&systemGapMode=auto&systemGap=12&measures=0&separateMargins=false&musicTemplate=treble"},
+{"kind":"template","slug":"four-panel-comic","term":"Four Panel Comic","title":"四格漫画纸","use":"按起承转合规划短漫画。","dev":"2 × 2 正方形画框，隐藏镜号和描述线。","test":"四格等大，画框间距一致。","parent":"storyboard-generator","topic":"分镜纸"},
+{"kind":"template","title":"区域编号底图","term":"Hex Region Map","slug":"hex-region-map","topic":"六边形纸","use":"按编号给小区域配色并做索引。","dev":"平顶，边长 7 mm，标注列号与行号。 默认 A4。","test":"对边距约 12.12 mm，从 01-01 开始，核对错列编号。","href":"/hexagonal-graph-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=7&hexOrientation=flat&hexLabels=true&hexMeasure=side&spacingUnit=mm"},
+{"kind":"template","title":"正体书写辅助纸","term":"Upright Script Paper","slug":"upright-script-paper","topic":"书法辅助线","use":"去掉斜线，单独练习字身比例。","dev":"小写字身 6 mm，上下延伸各 1 倍，隐藏斜线。 默认 A4。","test":"基线到腰线为 6 mm，检查横线完整且无斜向标记。","href":"/calligraphy-guide-paper?size=a4&pageCount=1&orientation=portrait&color=%23000000&background=%23ffffff&margin=12&lineWeightPt=0.5&xHeight=6&nibRuling=false&ascRatio=1&descRatio=1&groupGap=6&marginX=15&marginY=15&horizontalOn=true&horizontalTint=50&baselineRule=solid&waistRule=solid&outerRule=solid&descRule=solid&showDescenders=true&innerRule=dashed&guideLabels=baseline&emphasis=color&waistColor=%23466fb8&accentColor=%23c75a61&digitGuide=false&subdivisions=1&subdivisionRule=off&verticalOn=false&verticalPitch=15&verticalRule=solid&verticalTint=20&throughGap=true&slantOn=false&slantAngle=55&slantSpacing=12&slantRule=solid&secondOn=false&secondAngle=25&secondSpacing=20&secondRule=solid&guideTint=20&secondTint=25&guideInfo=true&dateField=true"},
+{"kind":"template","title":"形近汉字辨写纸","term":"Chinese Shape Comparison Worksheet","slug":"chinese-shape-comparison-worksheet","topic":"中文练习纸","use":"比较框内横竖的个数和位置。","dev":"米字格，每行 6 格，全行描红。用字「口日田白」。 默认 A4。","test":"按去重后的 4 个字逐一核对读音和笔顺，检查最后一页。","href":"/chinese-worksheet-paper?size=a4&pageCount=1&orientation=portrait&color=%23a4b5ae&background=%23ffffff&margin=12&lineWeightPt=0.5&spacing=18&chineseText=%E5%8F%A3%E6%97%A5%E7%94%B0%E7%99%BD&chineseGrid=mi&chineseMode=tracing&chinesePinyin=true&chineseRowGap=5&chineseTitle=Chinese+shape+comparison&chineseGridSize=large&chineseStrokeOrder=true&chineseHsk=false"}
+]</script>
+    <script type="application/json" id="snapshot">
+      null
+    </script>
+    <script>
+      const snapshot = JSON.parse(document.getElementById('snapshot').textContent);
+      const bannerArt =
+        '<svg viewBox="0 0 124 108" aria-hidden="true"><g transform="rotate(8 68 54)"><rect x="25" y="21" width="79" height="74" rx="8" fill="#abc6a4"/><rect x="20" y="16" width="79" height="74" rx="8" fill="#fffef9" stroke="#39634b" stroke-width="1.5"/><path d="M20 34V24a8 8 0 0 1 8-8h63a8 8 0 0 1 8 8v10z" fill="#397456"/><path d="M37 11v12m45-12v12" stroke="#163f2d" stroke-width="4.5" stroke-linecap="round"/><path d="M37 11v10m45-10v10" stroke="#e6e8c6" stroke-width="1.8" stroke-linecap="round"/><path d="M31 44h58M31 55h58M31 66h58M31 77h58M32 44v33M46 44v33M60 44v33M74 44v33M88 44v33" stroke="#d2dfcf"/><rect x="46" y="55" width="14" height="11" rx="2" fill="#f4c378"/><path d="m48 59 4 4 8-10" stroke="#265239" stroke-width="2" stroke-linecap="round" fill="none"/></g><g transform="rotate(35 94 69)" stroke="#71582e" stroke-width="1.2"><path d="M88 32h11v58l-5.5 11L88 90z" fill="#e9ad4d"/><path d="M88 90h11l-5.5 11z" fill="#fff1d8"/><path d="M88 41h11M94 41v49"/><path d="M91 96h5l-2.5 5z" fill="#283a34"/></g></svg>';
+      const $ = (id) => document.getElementById(id),
+        DAY = 86400000,
+        base = Date.UTC(2026, 11, 14);
+      const date = (n) => new Date(base + n * DAY),
+        dayNum = (d) => Math.round((d - base) / DAY),
+        pad = (n) => String(n).padStart(2, '0');
+      const md = (n) => pad(date(n).getUTCMonth() + 1) + '.' + pad(date(n).getUTCDate());
+      const iso = (n) => date(n).toISOString().slice(0, 10);
+      const ym = (i) => new Date(Date.UTC(2026, 11 + i, 1));
+      const monthName = (i) => ym(i).getUTCFullYear() + ' 年 ' + (ym(i).getUTCMonth() + 1) + ' 月';
+      const monthOf = (n) => (date(n).getUTCFullYear() - 2026) * 12 + date(n).getUTCMonth() - 11;
+      const today = dayNum(
+        Date.parse(
+          new Intl.DateTimeFormat('sv-SE', {
+            timeZone: 'America/Los_Angeles',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          }).format(new Date()) + 'T00:00:00Z',
+        ),
+      );
+      const escapeHTML = (text) =>
+        String(text).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+      const seed = snapshot?.days ?? JSON.parse($('catalog').textContent);
+      const last = seed.length,
+        current = Math.min(last, Math.max(1, today));
+      const key = 'mpf-launches-v3-' + (snapshot?.id || '20261215');
+      const clone = (a) => JSON.parse(JSON.stringify(a));
+      const esc = escapeHTML;
+      const isTool = (a) => a.kind === 'generator';
+      const kind = (a) => (isTool(a) ? '新生成器' : '模板页');
+      const theme = (a) => (isTool(a) ? 'qa' : 'feature');
+      const badge = (a) => `<span class="badge ${theme(a)}">${kind(a)}</span>`;
+      let days = clone(seed),
+        selected = current,
+        month = monthOf(selected),
+        view = 'monthly';
+      const weekday = (n) => '周' + '一二三四五六日'[n % 7];
+      const status = (n) => (days[n - 1].live ? '已上线' : n < today ? '待确认' : '待上线');
+      const source = (a) => days.find((v) => v.slug === a.parent);
+      const dayOf = (a) => days.indexOf(a) + 1;
+      const children = (a) => days.filter((v) => v.parent === a.slug);
+      const nameOf = (a) => (a.parent ? source(a).title : a.topic + '生成器');
+      const scheduled = (a) => (isTool(a) ? '开发新的排版逻辑' : '配置预设，制作独立页面');
+      const listForView = () =>
+        days.filter((a, i) => (view === 'monthly' ? monthOf(i + 1) === month : view === 'all' || a.kind === view));
+      try {
+        const cached = JSON.parse(localStorage.getItem(key));
+        if (
+          cached?.length === last &&
+          cached.every((a) => a.slug && a.title && a.kind && (!a.parent || cached.some((v) => v.slug === a.parent)))
+        ) {
+          // A browser draft can predate a release verified by the scheduled task.
+          const published = new Map(seed.filter(a => a.live).map(a => [a.slug, a]));
+          days = cached.map(a => {
+            const release = published.get(a.slug);
+            return release ? { ...a, live: true, gsc: release.gsc ?? a.gsc, checks: release.checks ?? a.checks } : a;
+          });
+          $('saved').textContent = '已保存在本机';
+        }
+      } catch {
+        $('saved').textContent = '仅本次有效';
+      }
+      for (let i = 0; i <= monthOf(last); i++) $('months').add(new Option(monthName(i), i));
+      function calendar() {
+        const start = dayNum(ym(month)),
+          end = dayNum(ym(month + 1));
+        let html =
+          '<div class="calendar">' + [...'一二三四五六日'].map((x) => `<div class="weekday">周${x}</div>`).join('');
+        for (let n = Math.floor(start / 7) * 7; n < Math.ceil(end / 7) * 7; n++) {
+          const active = n >= start && n < end,
+            a = active && days[n - 1],
+            on = n === selected;
+          const label =
+            iso(n) + (a ? ` ${kind(a)} ${a.title} ${status(n)}${isTool(a) ? '' : ' 复用' + nameOf(a)}` : '');
+          html += `<button class="day ${active ? '' : 'out'} ${on ? 'pick' : ''} ${n === today ? 'now' : ''} ${(n + 14) % 7 > 4 ? 'weekend' : ''}" ${a ? `data-day="${n}"` : 'disabled'} aria-pressed="${on}" aria-label="${esc(label)}" ${n === today ? 'aria-current="date"' : ''}>
+ <span class="date"><span class="num">${date(n).getUTCDate()}</span>${a?.live ? '<small>✓ 已上线</small>' : a && n < today ? '<small>待确认</small>' : ''}</span>
+ ${a ? `<span class="release ${theme(a)}"><b>${kind(a)}</b><span class="event">${esc(a.title)}</span></span>` : ''}</button>`;
+        }
+        return html + '</div><div class="legend">每天 09:00（洛杉矶时间）开始制作当天页面，含周末。上线后核验并更新日历。</div>';
+      }
+      function gscStatus(a) {
+        if (a.gsc === 'indexed') return '已收录';
+        if (a.gsc === 'requested') return '已申请索引，等待收录';
+        return a.live ? '待检查索引状态' : '上线后检查并申请索引';
+      }
+      function roadmap() {
+        let html = '<div class="road">',
+          prev = -1;
+        for (const a of listForView()) {
+          const n = dayOf(a),
+            m = monthOf(n);
+          if (m !== prev) html += `<h2>${monthName(m)}</h2>`;
+          prev = m;
+          html += `<button class="entry ${n === selected ? 'pick' : ''}" data-day="${n}" aria-pressed="${n === selected}">
+ <b>${md(n)} ${weekday(n)}</b>${badge(a)}<strong>${esc(a.title)}<small>/${esc(a.slug)}</small>${a.live ? `<small>GSC · ${gscStatus(a)}</small>` : ''}</strong>
+ <span class="summary">${isTool(a) ? esc(a.use) : '复用' + esc(nameOf(a)) + (a.parent && !source(a).live ? '（排期内）' : '（已有）')}</span><em>${status(n)}</em></button>`;
+        }
+        return html + '</div>';
+      }
+      function jump(a) {
+        return `<button class="jump" data-jump="${dayOf(a)}">${md(dayOf(a))}　${esc(a.title)} ↗</button>`;
+      }
+      function details() {
+        const n = selected,
+          a = days[n - 1],
+          tool = isTool(a),
+          parent = source(a);
+        const deps = tool ? children(a) : [];
+        const info = tool
+          ? `<b>新增可配置工具</b><p>开发参数面板、实时预览和 PDF 导出。后续可复用这套功能制作 ${deps.length} 个已排期模板。</p>`
+          : `<b>${parent ? (parent.live ? '复用已上线生成器' : '依赖排期中的生成器') : '复用已有生成器'}</b>
+ ${
+   parent
+     ? `<div>${jump(parent)}</div><p>${parent.live ? '已标记上线，可接入预设。' : '需先完成该生成器，再发布此模板。'}</p>`
+     : `<div class="source"><strong>${esc(nameOf(a))}</strong><a target="_blank" rel="noopener noreferrer" href="https://makepaperfast.com${esc(a.href)}">${a.modified ? '查看原预设' : '试用预设'} ↗</a></div><code>${esc(a.href.split('?')[0])}</code>`
+ }`;
+        const checks = [
+          a.test,
+          tool
+            ? '改动参数后预览同步更新，刷新分享链接可以还原设置。'
+            : '写用途示例和打印说明，点「自定义」后保留本页预设。',
+          '手机预览正常，A4 和 Letter 的 PDF 均能下载，按原尺寸打印无裁切。',
+          '独立网址可访问，核对标题、规范网址、站内入口和站点地图。',
+        ];
+        $('details').innerHTML =
+          `<div class="banner ${tool ? 'tool-art' : ''}"><div><small>第 ${n} 天　/　${status(n)}</small><strong>${md(n)}　${weekday(n)}</strong></div>${bannerArt}</div>
+ <div class="panel">
+ <button id="returnToDay">↑ 返回所选日期</button><div class="type-line">${badge(a)}<span>${scheduled(a)}</span></div>
+ <h2>${esc(a.title)}</h2><p lang="en">${esc(a.term)}</p>
+ <p>${a.live ? `<a class="jump" href="https://makepaperfast.com/${esc(a.slug)}" target="_blank" rel="noopener noreferrer">打开已上线页面 ↗</a>` : '拟用路径'}　<code>/${esc(a.slug)}</code></p>
+ <p><strong>GSC</strong> · ${gscStatus(a)}</p>
+ <div class="brief ${theme(a)}">${info}</div>
+ <div class="section"><h3>${tool ? '用户能做什么' : '使用场景'}</h3><p>${esc(a.use)}</p></div>
+ <div class="section"><h3>${tool ? '要开发的功能' : '要设置的模板参数'}</h3><p>${esc(a.dev)}</p></div>
+ <div class="section"><h3>上线验收 <small id="progress"></small></h3>
+ ${checks.map((v, i) => `<label class="check"><input type="checkbox" data-check="${i}" ${a.checks?.[i] ? 'checked' : ''}><span>${esc(v)}</span></label>`).join('')}</div>
+ ${tool ? `<div class="section"><h3>后续模板页</h3>${deps.map((v) => `<div>${jump(v)}</div>`).join('')}</div>` : ''}
+ <div class="actions"><button class="primary" id="done">${a.live ? '撤销上线标记' : '标记已上线'}</button><button class="outline" id="edit">调整排期</button></div></div>`;
+        const progress = () =>
+          ($('progress').textContent = (a.checks || []).filter(Boolean).length + ' / ' + checks.length);
+        progress();
+        $('details')
+          .querySelectorAll('[data-check]')
+          .forEach(
+            (input) =>
+              (input.onchange = () => {
+                a.checks ??= [];
+                a.checks[+input.dataset.check] = input.checked;
+                progress();
+                persist(true);
+              }),
+          );
+        $('details')
+          .querySelectorAll('[data-jump]')
+          .forEach(
+            (b) =>
+              (b.onclick = () => {
+                selected = +b.dataset.jump;
+                showMonth(monthOf(selected));
+                bringIntoView();
+              }),
+          );
+        $('returnToDay').onclick = () => $('plan').querySelector('.pick')?.scrollIntoView({ block: 'center' });
+        $('edit').onclick = edit;
+        $('done').onclick = () => {
+          if (!a.live && parent && !parent.live) return toast('请先确认「' + parent.title + '」已上线');
+          if (a.live && deps.some((v) => v.live)) return toast('已有依赖此工具的模板上线，请先核对相关模板。');
+          a.live = !a.live;
+          save();
+        };
+        $('details').scrollTop = 0;
+      }
+      function render() {
+        const monthly = view === 'monthly',
+          list = listForView();
+        for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-pressed', b.id === view);
+        $('caption').textContent = monthly
+          ? monthName(month)
+          : { all: '全部上线清单', template: '模板页排期', generator: '新生成器排期' }[view];
+        for (const id of ['prev', 'next', 'months']) $(id).hidden = !monthly;
+        $('down').toggleAttribute('hidden', !monthly);
+        $('months').value = month;
+        $('prev').disabled = month === 0;
+        $('next').disabled = month === monthOf(last);
+        const tools = list.filter(isTool).length;
+        $('stats').innerHTML =
+          `<span>${monthly ? '本月' : '共'} <b>${list.length}</b> 页</span><span>已上线 <b>${list.filter((a) => a.live).length}</b> 页</span>`;
+        $('guide').innerHTML =
+          `${view === 'generator' ? '' : `<span class="feature">模板页 <b>${list.length - tools}</b>　复用生成器，配置预设</span>`}
+ ${view === 'template' ? '' : `<span class="qa">新生成器 <b>${tools}</b>　开发可调参数和生成逻辑</span>`}`;
+        $('plan').innerHTML = monthly ? calendar() : roadmap();
+        details();
+      }
+      function showMonth(m) {
+        month = m;
+        view = 'monthly';
+        if (monthOf(selected) !== m) selected = Math.max(1, dayNum(ym(m)));
+        render();
+      }
+      function bringIntoView() {
+        if (matchMedia('(max-width:930px)').matches) $('details').scrollIntoView({ block: 'start' });
+        else $('plan').querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
+      }
+      $('plan').onclick = (e) => {
+        const b = e.target.closest('[data-day]');
+        if (!b) return;
+        selected = +b.dataset.day;
+        month = monthOf(selected);
+        for (const a of $('plan').querySelectorAll('[data-day]')) {
+          const match = +a.dataset.day === selected;
+          a.classList.toggle('pick', match);
+          a.setAttribute('aria-pressed', match);
+        }
+        details();
+        bringIntoView();
+      };
+      $('months').onchange = (e) => showMonth(+e.target.value);
+      $('prev').onclick = () => showMonth(month - 1);
+      $('next').onclick = () => showMonth(month + 1);
+      $('today').onclick = () => {
+        selected = current;
+        showMonth(monthOf(current));
+        window.scrollTo?.(0, 0);
+      };
+      $('monthly').onclick = () => {
+        showMonth(monthOf(selected));
+        window.scrollTo?.(0, 0);
+      };
+      for (const id of ['all', 'template', 'generator'])
+        $(id).onclick = () => {
+          view = id;
+          const list = listForView();
+          if (!list.includes(days[selected - 1]))
+            selected = dayOf(list.find((v) => dayOf(v) >= selected) || list.at(-1));
+          month = monthOf(selected);
+          render();
+          $('plan').querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
+        };
+
+      $('print').onclick = () => window.print();
+      $('download').onclick = () => {
+        const copy = document.documentElement.cloneNode(true);
+        copy.querySelector('#snapshot').textContent = JSON.stringify({ id: Date.now(), days }).replaceAll(
+          '<',
+          '\\u003c',
+        );
+        for (const id of ['guide', 'plan', 'details', 'months', 'move', 'stats', 'caption', 'toast'])
+          copy.querySelector('#' + id).replaceChildren();
+        copy.querySelector('#toast').hidden = true;
+        copy.querySelector('#saved').textContent = '离线副本';
+        const url = URL.createObjectURL(
+          new Blob(['<!doctype html>\n', copy.outerHTML], { type: 'text/html;charset=utf-8' }),
+        );
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'MakePaperFast-生产日历.html';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      };
+      const fields = ['title', 'term', 'use', 'dev', 'test'];
+      function edit() {
+        const a = days[selected - 1];
+        $('editType').textContent = `${kind(a)} · ${isTool(a) ? '新增功能' : '复用' + nameOf(a)}`;
+        $('specTitle').textContent = isTool(a) ? '功能范围' : '模板参数';
+        for (const id of fields) $(id).value = a[id];
+        $('move').replaceChildren();
+        days.forEach((a, i) => {
+          if (!a.live || selected === i + 1)
+            $('move').add(new Option(iso(i + 1) + '　' + kind(a) + ' · ' + a.title, i + 1));
+        });
+        $('move').value = selected;
+        $('move').disabled = a.live;
+        validate();
+        $('editor').showModal();
+      }
+      function reordered() {
+        const target = +$('move').value;
+        const list = days.slice();
+        list[selected - 1] = days[target - 1];
+        list[target - 1] = days[selected - 1];
+        return list;
+      }
+      function validate() {
+        const target = +$('move').value,
+          list = reordered();
+        $('swap').textContent =
+          selected !== target
+            ? '与「' + days[target - 1].title + '」互换日期，保持每天一页。'
+            : '可和其他未上线页面互换日期。已上线日期锁定。';
+        const conflict = list.find((a, i) => a.parent && list.indexOf(source(a)) >= i);
+        const warning = fields.some((id) => !$(id).value.trim())
+          ? '请填写全部内容。'
+          : days.some((a, i) => i !== selected - 1 && a.title === $('title').value.trim())
+            ? '该页面已有排期。'
+            : conflict
+              ? `请把「${source(conflict).title}」排在「${conflict.title}」之前。`
+              : '';
+        $('warning').textContent = warning;
+        $('save').disabled = !!warning;
+        return !warning;
+      }
+      $('form').oninput = validate;
+      $('move').onchange = validate;
+      $('cancel').onclick = $('close').onclick = () => $('editor').close();
+      let timer;
+      function toast(msg) {
+        $('toast').textContent = msg;
+        $('toast').hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($('toast').hidden = true), 2400);
+      }
+      function persist(quiet = false) {
+        try {
+          localStorage.setItem(key, JSON.stringify(days));
+          $('saved').textContent = '已保存在本机';
+          if (!quiet) toast('已保存到当前浏览器');
+        } catch {
+          $('saved').textContent = '仅本次有效';
+          toast('浏览器未保存，请用「另存 HTML」保留调整。');
+        }
+      }
+      function save() {
+        persist();
+        render();
+      }
+      $('form').onsubmit = (e) => {
+        e.preventDefault();
+        if (!validate()) return;
+        const target = +$('move').value;
+        days = reordered();
+        const a = days[target - 1];
+        if (a.dev !== $('dev').value.trim()) a.modified = true;
+        for (const id of fields) a[id] = $(id).value.trim();
+        selected = target;
+        month = monthOf(selected);
+        $('editor').close();
+        save();
+        bringIntoView();
+      };
+      $('reset').onclick = () => {
+        if (confirm('恢复此文件的初始排期，并清除本机对排期、验收和上线标记的调整？')) {
+          days = clone(seed);
+          showMonth(monthOf(selected));
+          persist();
+        }
+      };
+      render();
+    </script>
+  </body>
+</html>

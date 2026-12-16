@@ -15,6 +15,22 @@ export const paperTemplates = {
     ],
     faq: [['Is 5 mm the same as five squares per inch?', 'No. Five squares per inch means a 5.08 mm grid. This template uses exactly 5 mm; for an inch-based grid, change Grid spacing to inches and choose 1/5.']],
   },
+  '/1cm-graph-paper': {
+    type: 'graph', name: '1 cm Graph Paper', short: '1 cm grid',
+    title: '1 cm Graph Paper – Free Printable PDF, A4 & US Letter',
+    description: 'Print a free 1 cm grid on A4 or US Letter paper. Each square measures 10 mm on every side at actual size, with the same line weight throughout.',
+    settings: { size: 'a4', spacing: 10, spacingUnit: 'mm', majorEvery: 0, margin: 12, lineWeightPt: 0.5 },
+    intro: 'Each square covers one square centimeter. Use the grid to measure a drawing, count the area of a shape or compare rectangles with the same perimeter. All lines have the same weight, so you can start anywhere on the sheet.',
+    details: [
+      ['Check four squares with a ruler', 'Print at 100% and measure from the first grid line to the fifth. The four spaces should span 40 mm both across and down. If they come up short, turn off Fit to page.'],
+      ['Measure a rectangle', 'Draw a rectangle six squares wide and four squares tall. Its 24 squares cover 24 cm². Trace the outside edge to find its perimeter of 20 cm.'],
+      ['Try the same perimeter', 'Draw an eight-by-two rectangle beside the first one. Both outlines measure 20 cm, but the second rectangle covers only 16 cm². Shade the squares to compare the areas.'],
+    ],
+    faq: [
+      ['Is 1 cm graph paper the same as 10 mm graph paper?', 'Yes. Each side measures 10 mm, or 1 cm. On a 5 mm grid you would need a block of two squares across and two down to cover the same area.'],
+      ['Can I add a darker line every five centimeters?', 'Choose Customize this template and set Bold grid lines to every five squares. Keep the spacing at 10 mm.'],
+    ],
+  },
   '/quarter-inch-graph-paper': {
     type: 'graph', name: '1/4 Inch Graph Paper', short: '¼ inch grid',
     title: '1/4 Inch Graph Paper – Free Printable PDF',
@@ -40,6 +56,22 @@ export const paperTemplates = {
       ['Match your notebook', 'Measure ten line gaps in your notebook. College ruling spans about 71.44 mm across ten gaps. Print a test sheet at 100% before making a full set.'],
     ],
     faq: [['Can I remove the red margin line?', 'Yes. Open Margin lines and turn off the left margin guide. You can also change its position and color while keeping the college ruling.']],
+  },
+  '/wide-ruled-paper': {
+    type: 'lined', name: 'Wide Ruled Paper', short: 'Wide ruled',
+    title: 'Wide Ruled Paper – Free Printable PDF, US Letter & A4',
+    description: 'Print wide ruled notebook paper with 11/32-inch lines, a red left margin and space for a heading. Download a free US Letter or A4 PDF.',
+    settings: { size: 'letter', spacing: 25.4 * 11 / 32, spacingUnit: 'in', ruleMargin: 32, headingSpace: 32 },
+    intro: 'Give larger handwriting room with 11/32 inch (8.73 mm) between lines. Write your name and the date in the space at the top, then use the red margin for question numbers or corrections.',
+    details: [
+      ['Match an existing notebook', 'Measure from the first blue line to the eleventh. Those ten spaces span about 87.3 mm on wide ruled paper and 71.4 mm on college ruled paper.'],
+      ['Set up a spelling quiz', 'Write the word number to the left of the red line and the answer to the right. Leave every other line free for corrections.'],
+      ['Adjust the heading and margin', 'The first blue line sits 32 mm below the top edge. The red guide sits 32 mm from the left edge. You can adjust either distance independently in the generator.'],
+    ],
+    faq: [
+      ['How many lines are on each sheet?', 'The US Letter PDF has 29 writing lines. The taller A4 sheet has 31, with the same spacing between lines.'],
+      ['Can I print wide ruled paper without the red line?', 'Choose Customize this template, open Margin lines and set the left guide to zero. The blue lines keep their 11/32-inch spacing.'],
+    ],
   },
   '/a5-dot-grid-paper': {
     type: 'dot', name: 'A5 Dot Grid Paper', short: 'A5 dot grid',
