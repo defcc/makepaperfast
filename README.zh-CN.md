@@ -1,5 +1,7 @@
 # MakePaperFast
 
+汉字练习支持 12 套初学主题：数字、颜色、家人、身体、自然、动物、饮食、水果、时间、方位、学校、日常动作。可在生成器的 **Learning themes** 中切换，或打开 `/templates#chinese-templates` 查看词义和下载整套 A4 / Letter PDF。主题数据位于 `src/chinese-topics.js`；修改用字后运行 `node scripts/import-chinese-topic-strokes.mjs` 更新内置笔顺。模板下载使用内置笔顺和矢量拼音，无需实时访问外部字体或数据服务。
+
 [English](README.md) · 简体中文
 
 MakePaperFast 是一个可打印纸张生成器。Cloudflare Workers 使用 React 在服务器端渲染页面，浏览器接管交互并在本地生成 PDF 和 SVG。Tailwind CSS 在构建时编译。
@@ -30,6 +32,7 @@ npm run dev
 | Dot grid | `/dot-grid-paper` |
 | Lined | `/lined-paper` |
 | Handwriting | `/handwriting-paper` |
+| 中文练习纸 | `/chinese-worksheet-paper` | 标题、每行 6/8/10 格预设、田字格/米字格/方格、自定义汉字、拼音、HSK 认读等级、笔顺分解、描红模式和自动分页 |
 | Coordinate | `/coordinate-paper` |
 | Hexagonal graph | `/hexagonal-graph-paper` |
 | Isometric | `/isometric-paper` |

@@ -1,3 +1,5 @@
+import { chineseGrids, chineseModes, chineseSizes, MAX_CHINESE_CHARACTERS } from './chinese-paper.js';
+import { chineseTopics, chineseTopicPath, chineseTopicSettings } from './chinese-topics.js';
 import { musicTemplates, matchingTemplate, staffClefs, lyricStaffIndices, changeStaffList, MAX_STAVES } from './music-staves.js';
 import { calligraphyRuling, specialtyFields } from './specialty-settings.js';
 import { useEffect, useRef, useState } from 'react';
@@ -6,7 +8,7 @@ import { ColorPalette, useSavedColors } from './color-palette.jsx';
 import { classroomRulings, notebookRulings, spacingUnit, spacingOptions, spacingText, spacingInMm, spacingLabel } from './spacing.js';
 import { INKS } from './paper-state.js';
 import { quadrantBounds, coordinateRangeLabel, MAX_AXIS_RANGE, numberIntervals, FIELDS, LETTER_BOX_WIDTH, SPACER_WIDTH, MAX_PAGE_COUNT, LINE_THICKNESS_PT, NOTEBOOK_LAYOUT, PAPER_TYPES, minSpacing, maxSpacing, guideLabel, marginSides, rulingStyles } from './paper-catalog.js';
-import { getHandwritingPageLayout, getMusicLayout, getDimensions, maxPageMargin, musicMarginLimit, PAPER_SIZES, CUSTOM_MIN_MM, CUSTOM_MAX_MM } from './paper-engine.js';
+import { getChineseLayout, getPageCount, getHandwritingPageLayout, getMusicLayout, getDimensions, maxPageMargin, musicMarginLimit, PAPER_SIZES, CUSTOM_MIN_MM, CUSTOM_MAX_MM } from './paper-engine.js';
 
 export function Chevron() {
   return (
@@ -1301,6 +1303,76 @@ function SpecialtyPanels({ paper, update, palette }) {
   return paper.type === 'calligraphy' ? <CalligraphyPanels paper={paper} update={update} palette={palette} /> : null;
 }
 
+function ChinesePanels({ paper, update }) {
+  if (paper.type !== 'chinese') return null;
+  const layout = getChineseLayout(paper);
+  const selectedTopic = chineseTopics.find(topic => chineseTopicSettings(topic).chineseText === paper.chineseText);
+  return <>
+    <FieldPanel id="chinese-topics" label="Learning themes" summary={selectedTopic?.name || '12 themes'}>
+      <p className="mb-3 text-xs leading-relaxed text-muted">Choose a beginner character set with large squares, pinyin, stroke guides, and HSK levels. Your paper size and colors stay the same.</p>
+      <div className="grid grid-cols-2 gap-2">
+        {chineseTopics.map(topic => <button type="button" key={topic.id} aria-pressed={selectedTopic?.id === topic.id}
+          className={'rounded-lg border px-3 py-2 text-left text-xs hover:bg-[#f0f4eb] ' + (selectedTopic?.id === topic.id ? 'border-[#718568] bg-[#f0f4eb]' : 'border-[#d8dfd2]')}
+          onClick={() => update({ ...chineseTopicSettings(topic), pageCount: 1 })}>
+          <span className="block font-medium">{topic.name}</span><span className="mt-1 block text-muted" lang="zh-Hans">{topic.chinese}</span>
+        </button>)}
+      </div>
+      {selectedTopic && <p className="mt-3 text-xs leading-relaxed text-muted">{selectedTopic.activity} <a href={chineseTopicPath(selectedTopic)} className="underline">Word list &amp; ready-to-print PDFs →</a></p>}
+    </FieldPanel>
+    <FieldPanel id="chinese-text" label="Chinese characters" summary={layout.characters.length ? `${layout.characters.length} characters` : 'Blank'}>
+      <label className="grid gap-2 text-[13px] text-muted">Characters to practice
+        <textarea className={inputStyle + ' min-h-24 resize-y'} maxLength={500} placeholder="你好 世界"
+          value={paper.chineseText} onChange={event => update({ chineseText: event.target.value })} />
+      </label>
+      <p className="mt-2 text-xs text-muted" aria-live="polite">{layout.totalCharacters > MAX_CHINESE_CHARACTERS
+        ? `Only the first ${MAX_CHINESE_CHARACTERS} unique characters are included. Split your text into shorter worksheets.`
+        : 'One row per unique Chinese character, up to 24. Clear the text for blank practice paper.'}</p>
+      <p className="mt-2 text-xs text-muted">{layout.pages} worksheet {layout.pages === 1 ? 'page' : 'pages'}. Additional characters continue on the next page.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {['你好中国', '山海故事', '学习中文', '春夏秋冬'].map(example => <button type="button" key={example}
+          className="rounded border border-[#d8dfd2] px-2 py-1 text-xs hover:bg-[#f0f4eb]" onClick={() => update({ chineseText: example })}>{example}</button>)}
+        <button type="button" className="px-2 py-1 text-xs underline" onClick={() => update({ chineseText: '' })}>Clear characters</button>
+      </div>
+    </FieldPanel>
+    <FieldPanel id="chinese-title" label="Worksheet title" summary={<span className="max-w-24 truncate">{paper.chineseTitle || 'None'}</span>}>
+      <label className="grid gap-2 text-[13px] text-muted">Worksheet title
+        <input className={inputStyle} value={paper.chineseTitle} maxLength={64} placeholder="Chinese Writing Practice"
+          onChange={event => update({ chineseTitle: event.target.value })} />
+      </label>
+      <p className="mt-2 text-xs text-muted">Printed at the top of each page. Clear the title to hide the heading.</p>
+    </FieldPanel>
+    <FieldPanel id="chinese-grid" label="Grid style" summary={chineseGrids.find(o => o.value === paper.chineseGrid).label.split(' · ')[0]}>
+      <Choices options={chineseGrids} value={paper.chineseGrid} columns="grid-cols-1" onChange={chineseGrid => update({ chineseGrid })} />
+    </FieldPanel>
+    <FieldPanel id="chinese-size" label="Grid size" summary={paper.chineseGridSize === 'custom' ? paper.spacing + ' mm' : chineseSizes.find(o => o.value === paper.chineseGridSize).label.split(' · ')[0]}>
+      <div className="space-y-4">
+        <Choices options={chineseSizes} value={paper.chineseGridSize} columns="grid-cols-1" onChange={chineseGridSize => update({ chineseGridSize })} />
+        {paper.chineseGridSize === 'custom' && <Range id="chinese-cell" label="Square size" value={paper.spacing} min={10} max={30} step={1} onChange={spacing => update({ spacing })} />}
+        <p className="text-xs text-muted">{layout.columns} cells per row · {Math.round(layout.cell * 10) / 10} mm squares. Presets fit 6, 8, or 10 cells across the page.</p>
+        <Range id="chinese-gap" label="Gap between rows" value={paper.chineseRowGap} min={0} max={15} step={0.5} onChange={chineseRowGap => update({ chineseRowGap })} />
+      </div>
+    </FieldPanel>
+    <FieldPanel id="chinese-mode" label="Practice mode" summary={paper.chineseMode === 'progressive' ? 'Progressive' : paper.chineseMode === 'tracing' ? 'Tracing' : 'Writing'}>
+      <Choices options={chineseModes} value={paper.chineseMode} columns="grid-cols-1" onChange={chineseMode => update({ chineseMode })} />
+      <label className="mt-4 flex items-center gap-2 text-[13px]">
+        <input type="checkbox" checked={paper.chinesePinyin} onChange={event => update({ chinesePinyin: event.target.checked })} />
+        Show pinyin
+      </label>
+      <label className="mt-3 flex items-center gap-2 text-[13px]">
+        <input type="checkbox" checked={paper.chineseStrokeOrder} onChange={event => update({ chineseStrokeOrder: event.target.checked })} />
+        Show stroke-order guide
+      </label>
+      <label className="mt-3 flex items-center gap-2 text-[13px]">
+        <input type="checkbox" checked={paper.chineseHsk} onChange={event => update({ chineseHsk: event.target.checked })} />
+        Show HSK level
+      </label>
+      <p className="mt-2 text-xs text-muted">HSK 3.0 (2025 syllabus), character recognition levels. HSK — means the character is not listed in this simplified-character syllabus.</p>
+      <p className="mt-2 text-xs text-muted">Stroke order is shown in up to eight stages. The newest stroke is highlighted; numbers show the cumulative stroke count.</p>
+      <p className="mt-2 text-xs text-muted">Pinyin is generated from your text. Check the reading of names and characters with multiple pronunciations.</p>
+    </FieldPanel>
+  </>;
+}
+
 export function PaperToolbar({ paper, update }) {
   const palette = useSavedColors();
   const hasSeparateMargins = paper.type === 'lined' || paper.type === 'music';
@@ -1314,7 +1386,7 @@ export function PaperToolbar({ paper, update }) {
         <FieldPanel id="page" label="Paper settings" summary={getDimensions(paper).label}>
           <div className="space-y-4">
             <PaperSizePicker paper={paper} update={update} />
-            <LayoutNumber label="Number of pages (PDF & print)" value={paper.pageCount} min={1} max={MAX_PAGE_COUNT}
+            <LayoutNumber label="Number of pages (PDF & print)" value={getPageCount(paper)} min={paper.type === 'chinese' ? getChineseLayout(paper).pages : 1} max={MAX_PAGE_COUNT}
               step={1} onChange={pageCount => update({ pageCount })} />
             <fieldset><legend className="mb-2 text-[13px] text-muted">Orientation</legend>
               <Choices options={orientations} value={paper.orientation} onChange={orientation => update({ orientation })} />
@@ -1355,6 +1427,7 @@ export function PaperToolbar({ paper, update }) {
             </div>
           </div>
         </FieldPanel>
+        <ChinesePanels paper={paper} update={update} />
         <SpecialtyPanels paper={paper} update={update} palette={palette} />
         {paper.type === 'lined' && <NotebookLayout paper={paper} update={update} />}
         {fields.map(name => {

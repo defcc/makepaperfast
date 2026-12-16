@@ -1,5 +1,6 @@
+import { chineseSettings, chineseLayout, drawChinese } from './chinese-paper.js';
 /**
- * MakePaperFast's dependency-free paper renderer.
+ * MakePaperFast's shared paper renderer.
  * All geometry is expressed in millimetres; SVG and PDF share the same scene.
  * Both coordinate axes use the same physical distance per unit.
  */
@@ -156,6 +157,7 @@ function normalize(input = {}) {
     ...(input.type === 'lined' && linedLayout(input)),
     ...(input.type === 'music' && musicMargins(input)),
     ...(input.type === 'handwriting' && handwritingLayout(input)),
+    ...(input.type === 'chinese' && { ...chineseSettings(input), chineseStrokes: input.chineseStrokes }),
     isoOrientation: input.isoOrientation === 'vertical' ? 'vertical' : 'horizontal',
     hexLabels: String(input.hexLabels) === 'true',
     hexOrientation: input.hexOrientation === 'pointy' ? 'pointy' : 'flat',
@@ -261,6 +263,15 @@ export function getHandwritingPageLayout(input) {
   return handwritingLayoutForPage(state, drawingBounds(state));
 }
 
+export function getChineseLayout(input) {
+  const state = normalize(input);
+  return chineseLayout(state, drawingBounds(state));
+}
+
+export function getPageCount(input) {
+  return Math.max(readPageCount(input.pageCount), input.type === 'chinese' ? getChineseLayout(input).pages : 1);
+}
+
 /** A geometric scene, independent of DOM, browser pixels, or export format. */
 function createScene(input) {
   const state = normalize(input);
@@ -328,6 +339,8 @@ function createScene(input) {
         { first: 0, last: ys.count, at: i => ys.start + i * state.spacing });
     }
   }
+
+  if (state.type === 'chinese') drawChinese(state, { left, top, areaWidth, areaHeight }, { line, shapes, mix }, input.pageIndex);
 
   if (state.type === 'handwriting') {
     // All rulings reserve the full ascender height. Two-line paper leaves the top unmarked.
@@ -525,7 +538,7 @@ export function renderSVG(input = {}) {
       return `<path d="${d}" fill="${shape.color}"/>`;
     }
     if (shape.kind === 'circle') return `<circle cx="${rounded(shape.x)}" cy="${rounded(shape.y)}" r="${rounded(shape.radius)}" fill="${shape.color}"/>`;
-    return `<text x="${rounded(shape.x)}" y="${rounded(shape.y)}" fill="${shape.color}" font-family="Helvetica, Arial, sans-serif" font-size="${rounded(shape.size)}" font-weight="${shape.bold ? 700 : 400}" text-anchor="${shape.anchor}">${xml(shape.value)}</text>`;
+    return `<text x="${rounded(shape.x)}" y="${rounded(shape.y)}" fill="${shape.color}" font-family="${xml(shape.fontFamily || 'Helvetica, Arial, sans-serif')}" font-size="${rounded(shape.size)}" font-weight="${shape.bold ? 700 : 400}" text-anchor="${shape.anchor}">${xml(shape.value)}</text>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rounded(width)} ${rounded(height)}" width="${rounded(width)}mm" height="${rounded(height)}mm" role="img" aria-label="${xml(`${label} ${PAPER_TYPES[state.type].name} preview`)}"><title>${xml(`${label} ${PAPER_TYPES[state.type].name}`)}</title><g id="paper-drawing">${elements.join('')}</g></svg>`;
 }
@@ -563,9 +576,8 @@ function textWidth(value, size) {
   return Array.from(String(value)).reduce((sum, c) => sum + (ASCII_WIDTHS[c.charCodeAt(0) - 32] || 556), 0) / 1000 * size;
 }
 
-/** Return a vector PDF whose pages share one drawing stream. No network or fonts needed. */
-export function buildPDF(input = {}, renderLabelMask) {
-  const { state, width, height, shapes } = createScene(input);
+function pdfDrawing(scene, renderLabelMask) {
+  const { height, shapes } = scene;
   const p = (n) => rounded(n * POINTS_PER_MM);
   const py = (n) => p(height - n);
   const components = [];
@@ -631,20 +643,44 @@ EI Q`);
       components.push(`BT /${shape.bold ? 'F2' : 'F1'} ${p(shape.size)} Tf 1 0 0 1 ${p(x)} ${py(shape.y)} Tm (${pdfText(shape.value)}) Tj ET`);
     }
   }
-  const content = components.join('\n') + '\n';
-  const pageCount = readPageCount(input.pageCount);
+  return { content: components.join('\n') + '\n', forms };
+}
+
+/** Reuse drawing streams for repeated pages; Chinese worksheets can have distinct pages. */
+export function buildPDF(input = {}, renderLabelMask) {
+  const scene = createScene({ ...input, pageIndex: 0 });
+  const { state, width, height } = scene;
+  const p = n => rounded(n * POINTS_PER_MM);
+  const pageCount = getPageCount(input);
+  const uniquePages = input.type === 'chinese' ? getChineseLayout(input).pages : 1;
+  const maskCache = new Map();
+  const cachedMask = renderLabelMask && (shape => {
+    const key = JSON.stringify([shape.value, shape.size, shape.anchor, shape.bold, shape.fontFamily]);
+    if (!maskCache.has(key)) maskCache.set(key, renderLabelMask(shape));
+    return maskCache.get(key);
+  });
+  const scenes = Array.from({ length: uniquePages }, (_, pageIndex) => pageIndex ? createScene({ ...input, pageIndex }) : scene);
+  if (input.type === 'chinese' && !renderLabelMask && scenes.some(page => page.shapes.some(shape =>
+    shape.kind === 'text' && Array.from(shape.value).some(c => c.codePointAt(0) > 255 && !PDF_CP1252.has(c.codePointAt(0)))))) {
+    throw new Error('Chinese worksheet PDF export requires a character renderer for text without stroke outlines.');
+  }
+  const drawings = scenes.map(scene => pdfDrawing(scene, cachedMask));
+  const { content, forms } = drawings[0];
+  const streamObject = content => `<< /Length ${content.length} >>\nstream\n${content}endstream`;
+  const extraStreamStart = 7 + pageCount + forms.length;
   // Objects 1–6 hold the catalog, page tree, drawing, fonts and document info.
   const pageRefs = Array.from({ length: pageCount }, (_, index) => (7 + index) + ' 0 R');
   const formResources = forms.map((_, i) => '/Hex' + i + ' ' + (7 + pageCount + i) + ' 0 R').join(' ');
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     `<< /Type /Pages /Kids [${pageRefs.join(' ')}] /Count ${pageCount} /MediaBox [0 0 ${p(width)} ${p(height)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> /XObject << ${formResources} >> >> >>`,
-    `<< /Length ${content.length} >>\nstream\n${content}endstream`,
+    streamObject(content),
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
     `<< /Title (${pdfText(`${PAPER_TYPES[state.type].name} - MakePaperFast`)}) /Creator (MakePaperFast) /Producer (MakePaperFast vector paper engine) >>`,
-    ...pageRefs.map(() => '<< /Type /Page /Parent 2 0 R /Contents 3 0 R >>'),
+    ...pageRefs.map((_, index) => `<< /Type /Page /Parent 2 0 R /Contents ${index % uniquePages ? extraStreamStart + index % uniquePages - 1 : 3} 0 R >>`),
     ...forms,
+    ...drawings.slice(1).map(drawing => streamObject(drawing.content)),
   ];
   let output = '%PDF-1.4\n%MakePaperFast vector paper\n';
   const offsets = [0];

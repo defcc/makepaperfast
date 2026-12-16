@@ -6,13 +6,16 @@
   "scripts": {
     "dev": "wrangler dev --local-upstream localhost",
     "build": "wrangler deploy --dry-run",
-    "build:assets": "esbuild src/client.jsx --bundle --jsx=automatic --minify --outfile=dist/app.js && tailwindcss -i src/styles.css -o dist/styles.css --minify && cp src/practice-font/OFL.txt dist/practice-font-license.txt && cp src/music-symbols/OFL.txt dist/music-symbol-license.txt",
+    "build:assets": "esbuild src/client.jsx --bundle --jsx=automatic --minify --outfile=dist/app.js && tailwindcss -i src/styles.css -o dist/styles.css --minify && cp src/practice-font/OFL.txt dist/practice-font-license.txt && cp src/music-symbols/OFL.txt dist/music-symbol-license.txt && cp src/chinese-data/ARPHICPL.TXT dist/chinese-stroke-data-license.txt",
     "deploy": "wrangler deploy",
-    "test:seo": "esbuild tests/seo.test.js --bundle --platform=node --packages=external --format=esm --outfile=node_modules/.cache/makepaperfast/seo-test.mjs && node node_modules/.cache/makepaperfast/seo-test.mjs"
+    "test:seo": "esbuild tests/seo.test.js --bundle --platform=node --packages=external --format=esm --outfile=node_modules/.cache/makepaperfast/seo-test.mjs && node node_modules/.cache/makepaperfast/seo-test.mjs",
+    "test:chinese": "node --test tests/chinese.test.js"
   },
   "dependencies": {
+    "pinyin-pro": "^3.29.5",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "svgpath": "^2.7.2"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",

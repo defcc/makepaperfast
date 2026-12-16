@@ -1,3 +1,4 @@
+import { CHINESE_DEFAULTS } from './chinese-paper.js';
 import { readSpecialty } from './specialty-settings.js';
 
 // Each paper owns its controls. Navigation and forms use the same catalog.
@@ -15,6 +16,7 @@ export const PAPER_TYPES = {
   coordinate: { name: 'Coordinate paper', short: 'Coordinate', category: 'grid', description: 'Set the range, quadrants, and labels for your graph.', spacingLabel: 'Grid spacing', spacing: 5, controls: ['quadrants', 'axisRange', 'showNumbers'], more: ['majorEvery'] },
   lined: { name: 'Lined paper', short: 'Lined', category: 'writing', description: 'Print narrow, college, or wide ruled sheets with custom margins and line styles.', spacingLabel: 'Line spacing', spacing: 25.4 * 9 / 32, controls: ['spacing', 'ruleMargin'], more: [] },
   handwriting: { name: 'Handwriting paper', short: 'Handwriting', category: 'writing', description: 'Make printable two-line, three-line, or four-line handwriting practice paper with your choice of letter height and row gap.', spacingLabel: 'Letter height', spacing: 12, controls: ['practiceRuling', 'spacing', 'rowGap', 'midlineStyle', 'practiceText'], more: [] },
+  chinese: { name: 'Chinese worksheet paper', short: 'Chinese worksheet', category: 'writing', description: 'Make Chinese writing practice sheets with Tian zi ge, Mi zi ge, or square grids, custom characters, pinyin, and tracing guides.', spacingLabel: 'Cell size', spacing: 18, controls: [], more: [] },
   calligraphy: { color: '#000000', name: 'Calligraphy guide paper', short: 'Calligraphy', category: 'writing', description: 'Print writing guides with custom x-height, ascender and descender proportions, and slant lines.', controls: [], more: [], spacing: 5 },
   cornell: { name: 'Cornell notes', short: 'Cornell notes', category: 'writing', description: 'Design a Cornell sheet with a cue column, a ruled or gridded notes area, and space for a summary.', spacingLabel: 'Note spacing', spacing: 8, controls: ['noteStyle', 'cueWidth', 'summaryHeight'], more: ['spacing', 'dotSize'] },
   music: { name: 'Music staff paper', short: 'Music staff', category: 'music', description: 'Print manuscript paper for piano, organ, choir, guitar TAB, or percussion with editable staves and signatures.', spacingLabel: 'Staff gap', spacing: 12, controls: ['staffCount', 'staffSpacing'], more: [] },
@@ -129,15 +131,17 @@ export function coordinateRangeLabel(paper) {
 }
 
 export function defaultsFor(type) {
-  return { ...readSpecialty(type), ...(type === 'music' && { separateMargins: false }), pageCount: 1, spacing: PAPER_TYPES[type].spacing, margin: 12, lineWeightPt: LINE_THICKNESS_PT.default, majorEvery: 0, axisRange: 10, showNumbers: true, dotLayout: 'square', dotSize: 0.5, ruleMargin: 0, quadrants: 'four', isoStyle: 'lines', ...(type === 'hex' && { hexOrientation: 'flat', hexLabels: false, spacingUnit: 'mm' }), ...(type === 'isometric' && { isoOrientation: 'horizontal', spacingUnit: 'mm' }), cueWidth: 25, summaryHeight: 40, noteStyle: 'lined', staffCount: 12, staffSpacing: 2, ...(type === 'coordinate' && coordinateSettings({})), ...(type === 'calligraphy' && { color: PAPER_TYPES.calligraphy.color }), ...(type === 'lined' && NOTEBOOK_LAYOUT), ...(type === 'handwriting' && HANDWRITING_LAYOUT) };
+  return { ...readSpecialty(type), ...(type === 'music' && { separateMargins: false }), pageCount: 1, spacing: PAPER_TYPES[type].spacing, margin: 12, lineWeightPt: LINE_THICKNESS_PT.default, majorEvery: 0, axisRange: 10, showNumbers: true, dotLayout: 'square', dotSize: 0.5, ruleMargin: 0, quadrants: 'four', isoStyle: 'lines', ...(type === 'hex' && { hexOrientation: 'flat', hexLabels: false, spacingUnit: 'mm' }), ...(type === 'isometric' && { isoOrientation: 'horizontal', spacingUnit: 'mm' }), cueWidth: 25, summaryHeight: 40, noteStyle: 'lined', staffCount: 12, staffSpacing: 2, ...(type === 'coordinate' && coordinateSettings({})), ...(type === 'calligraphy' && { color: PAPER_TYPES.calligraphy.color }), ...(type === 'lined' && NOTEBOOK_LAYOUT), ...(type === 'handwriting' && HANDWRITING_LAYOUT), ...(type === 'chinese' && CHINESE_DEFAULTS) };
 }
 
 export function maxSpacing(type) {
   if (type === 'hex') return 50.8;
+  if (type === 'chinese') return 30;
   return type === 'handwriting' ? 28.575 : FIELDS.spacing.max;
 }
 
 export function minSpacing(type) {
+  if (type === 'chinese') return 10;
   return type === 'graph' ? 25.4 / 16 : FIELDS.spacing.min;
 }
 

@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import worker from '../src/worker.jsx';
 import { paperTemplates } from '../src/paper-templates.js';
 import { templatePaper, templateSizes, templateFile, customizeTemplate } from '../src/template-data.js';
+import { infoPages } from '../src/site-info.jsx';
 import { initialPaper, paths } from '../src/paper-state.js';
-import { getDimensions, getMusicLayout } from '../src/paper-engine.js';
+import { getDimensions, getMusicLayout, getPageCount, getChineseLayout } from '../src/paper-engine.js';
+import { chineseTopics, chineseTopicPath } from '../src/chinese-topics.js';
 
 const origin = 'https://makepaperfast.com';
 const request = (path, method = 'GET') => worker.fetch(new Request(new URL(path, origin), { method }));
@@ -20,7 +22,7 @@ for (const [path, template] of Object.entries(paperTemplates)) {
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`));
-  assert.ok(html.includes(template.name));
+  assert.ok(html.includes(template.name.replaceAll('&', '&amp;')));
   assert.equal((html.match(/<h1[ >]/g) || []).length, 1);
   assert.ok(!html.includes('id="editor"'));
   assert.ok(!html.includes('src="/app.js"'));
@@ -30,6 +32,19 @@ for (const [path, template] of Object.entries(paperTemplates)) {
   assert.ok(preview.headers.get('Content-Type').startsWith('image/svg+xml'));
   const svg = await preview.text();
   assert.ok(svg.includes('<svg') && !svg.includes('NaN'));
+  if (template.type === 'chinese') {
+    const layout = getChineseLayout(paper);
+    assert.ok(layout.characters.length > 0 && layout.characters.length <= 24);
+    assert.ok(!svg.includes('Loading stroke') && !svg.includes('unavailable'));
+    assert.ok(svg.includes('<path'));
+    assert.ok(!/<text[^>]*>[^<]*\p{Script=Han}/u.test(svg), 'Chinese glyphs must use portable outlines');
+    assert.ok(html.includes('Words to practice'));
+    assert.ok(html.includes(`First page of ${getPageCount(paper)}`));
+    for (const [word, meaning] of template.topic.words) {
+      assert.ok(html.includes(word));
+      assert.ok(html.includes(meaning));
+    }
+  }
   for (const size of templateSizes(template)) {
     const download = templateFile(path, size + '.pdf');
     assert.ok(html.includes(download));
@@ -40,6 +55,11 @@ for (const [path, template] of Object.entries(paperTemplates)) {
     assert.ok(r.headers.get('Content-Disposition').startsWith('attachment;'));
     const pdf = await r.text();
     assert.ok(pdf.startsWith('%PDF-'));
+    assert.equal(Number(/\/Type \/Pages[^\n]*?\/Count (\d+)/.exec(pdf)?.[1]), getPageCount(templatePaper(path, size)), `Complete page count: ${download}`);
+    if (template.type === 'chinese') {
+      assert.ok(!pdf.includes('Loading stroke') && !pdf.includes('unavailable'));
+      assert.ok(!pdf.includes('(?)'), 'No replacement characters in topic PDFs');
+    }
     const box = /\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf);
     const dimensions = getDimensions(templatePaper(path, size));
     assert.ok(Math.abs(Number(box[1]) - dimensions.width * 72 / 25.4) < 0.01);
@@ -68,10 +88,13 @@ for (const path of Object.values(paths)) {
   assert.ok(!html.includes('Quick paper settings'));
 }
 const index = await (await request('/templates')).text();
+assert.equal(chineseTopics.length, 12);
+for (const topic of chineseTopics) assert.ok(paperTemplates[chineseTopicPath(topic)]);
 assert.ok(!index.includes('id="editor"'));
 for (const path of Object.keys(paperTemplates)) assert.ok(index.includes(`href="${path}"`));
 const sitemap = await (await request('/sitemap.xml')).text();
-assert.equal((sitemap.match(/<loc>/g) || []).length, 19);
-console.log('Passed: independent template pages, library, 11 PDF downloads and dimensions, 6 SVG previews, generator handoff, original editor routes, canonical and sitemap.');
+assert.equal((sitemap.match(/<loc>/g) || []).length, Object.keys(paths).length + Object.keys(infoPages).length + Object.keys(paperTemplates).length + 1);
+assert.ok(sitemap.includes('<loc>' + origin + '/chinese-worksheet-paper</loc>'));
+console.log(`Passed: ${Object.keys(paperTemplates).length} template pages and SVG previews, ${Object.values(paperTemplates).reduce((sum, template) => sum + templateSizes(template).length, 0)} complete PDF downloads and dimensions, word lists, generator handoff, original editor routes, canonical and sitemap.`);
 // React's browser server renderer keeps its MessageChannel alive in Node.
 process.exit(0);

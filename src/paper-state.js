@@ -1,7 +1,8 @@
+import { CHINESE_FIELDS, chineseSettings } from './chinese-paper.js';
 import { matchingTemplate } from './music-staves.js';
 import { specialtyFields, readSpecialty } from './specialty-settings.js';
 import { PAPER_TYPES, FIELDS, coordinateSettings, coordinateRangeLabel, readPageCount, readThicknessPt, defaultsFor, minSpacing, maxSpacing, guideInterval, marginSides } from './paper-catalog.js';
-import { fitsHexCell, getCalligraphyLayout, getMusicLayout, paperSizeSettings, maxPageMargin, linedLayout, musicMargins, handwritingLayout } from './paper-engine.js';
+import { getChineseLayout, fitsHexCell, getCalligraphyLayout, getMusicLayout, paperSizeSettings, maxPageMargin, linedLayout, musicMargins, handwritingLayout } from './paper-engine.js';
 
 import { spacingLabel } from './spacing.js';
 
@@ -10,6 +11,7 @@ export const paths = {
   dot: '/dot-grid-paper',
   lined: '/lined-paper',
   handwriting: '/handwriting-paper',
+  chinese: '/chinese-worksheet-paper',
   coordinate: '/coordinate-paper',
   isometric: '/isometric-paper',
   hex: '/hexagonal-graph-paper',
@@ -60,6 +62,7 @@ function optionsFor(type, input) {
   if (type === 'coordinate') Object.assign(options, coordinateSettings(input));
   if (type === 'music') Object.assign(options, musicMargins(input));
   if (type === 'handwriting') Object.assign(options, handwritingLayout(input));
+  if (type === 'chinese') Object.assign(options, chineseSettings(input));
   options.margin = finite(input.margin, options.margin, 0, 30);
   options.pageCount = readPageCount(input.pageCount);
   options.lineWeightPt = readThicknessPt(input);
@@ -130,6 +133,7 @@ export function initialPaper(url, saved) {
 export function fitPaper(paper) {
   const maxMargin = maxPageMargin(paper);
   if (paper.margin > maxMargin) paper = { ...paper, margin: maxMargin };
+  if (paper.type === 'chinese') return { ...paper, ...chineseSettings(paper) };
   if (paper.type === 'calligraphy') return { ...paper, marginX: Math.min(maxMargin, paper.marginX), marginY: Math.min(maxMargin, paper.marginY) };
   if (paper.type === 'coordinate') return { ...paper, ...coordinateSettings(paper) };
   if (paper.type === 'lined') return { ...paper, ...linedLayout(paper) };
@@ -140,6 +144,7 @@ export function fitPaper(paper) {
 export function sharePath(paper) {
   const info = PAPER_TYPES[paper.type];
   const keys = ['size', 'pageCount', 'orientation', 'color', 'background', 'margin', 'lineWeightPt', ...info.controls, ...info.more, ...Object.keys(specialtyFields[paper.type] ?? {})];
+  if (paper.type === 'chinese') keys.push('spacing', ...CHINESE_FIELDS);
   if (paper.type === 'lined') {
     keys.push('headingSpace', 'marginColor', 'rightMarginColor', 'rightGuide', 'rulingStyle', 'maxLines');
   }
@@ -207,6 +212,10 @@ export function previewNote(current) {
       return `${interval} squares${current.majorEvery ? ` · Bold every ${current.majorEvery}` : ''}`;
     case 'dot':
       return `${interval} apart · ${current.dotSize} mm dots`;
+    case 'chinese': {
+      const layout = getChineseLayout(current);
+      return layout.columns && layout.rows ? `${Math.round(layout.cell * 10) / 10} mm cells · ${layout.columns} × ${layout.rows} per page` : 'No complete row fits. Reduce cell size or margins.';
+    }
     case 'handwriting':
       return interval + ' letter height · ' + current.rowGap + ' mm row gap';
     case 'lined':

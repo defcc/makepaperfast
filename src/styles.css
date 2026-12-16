@@ -45,6 +45,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 1px s
   #preview-viewport { container-type: normal; }
   dialog { display: none !important; }
   #paper-sheet { position: static !important; width: var(--print-width, 210mm) !important; height: var(--print-height, 297mm) !important; margin: 0 !important; padding: 0 !important; outline: none !important; border: 0 !important; box-shadow: none !important; break-inside: avoid; }
+  #paper-sheet[data-chinese="true"] { display: none !important; }
   #paper-sheet > svg { width: 100% !important; height: 100% !important; margin: 0 !important; }
 }
 

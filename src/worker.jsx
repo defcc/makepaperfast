@@ -1,5 +1,6 @@
 import { TemplateIndex, TemplatePage, templatesMeta } from './template-pages.jsx';
 import { templatePaper, templateSizes } from './template-data.js';
+import { prepareChineseTemplate } from './chinese-template-renderer.js';
 import { buildPDF, renderSVG } from './paper-engine.js';
 import { paperTemplates, templateFor } from './paper-templates.js';
 
@@ -84,7 +85,7 @@ export default {
       const svg = filename === 'preview.svg';
       const size = svg ? template?.settings.size : filename.replace('.pdf', '');
       if (!template || !templateSizes(template).includes(size)) return respond('File not found', 'text/plain', 404);
-      const paper = templatePaper(path, size);
+      const paper = prepareChineseTemplate(templatePaper(path, size));
       // Screen-only contrast compensates for downsampling thin printable lines.
       const previewPaper = svg ? { ...paper, color: '#607569', lineWeightPt: Math.max(paper.lineWeightPt, 0.85), dotSize: Math.max(paper.dotSize, 0.6), marginColor: '#b66c74' } : paper;
       return new Response(request.method === 'HEAD' ? null : svg ? renderSVG(previewPaper) : buildPDF(paper), {

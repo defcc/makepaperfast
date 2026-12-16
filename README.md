@@ -28,6 +28,7 @@ Open [localhost:8787](http://localhost:8787/). Wrangler builds the browser asset
 | Dot grid | `/dot-grid-paper` | Square or triangular layout, dot spacing, and dot diameter |
 | Lined | `/lined-paper` | Ruling, line spacing, heading space, and margin lines |
 | Handwriting | `/handwriting-paper` | Two-, three-, or four-line guides, letter height, row gaps, and practice text |
+| Chinese worksheet | `/chinese-worksheet-paper` | Worksheet title, 6/8/10-cell presets, Tian zi ge / Mi zi ge / square grids, custom characters, pinyin, HSK recognition levels, stroke-order guides, tracing modes, and automatic pagination |
 | Coordinate | `/coordinate-paper` | X and Y ranges, quadrants, and axis labels |
 | Hexagonal graph | `/hexagonal-graph-paper` | Side length or flat-to-flat distance, hexagon orientation, and map coordinates |
 | Isometric | `/isometric-paper` | Triangle size, orientation, and line or dot grids |
@@ -76,3 +77,7 @@ npm run deploy
 | `src/paper-catalog.js` | Paper types, options, and defaults |
 | `src/paper-engine.js` | Paper geometry in millimeters, SVG previews, and vector PDF output |
 | `src/styles.css` | Tailwind entry point, responsive layout, and print styles |
+
+Chinese stroke outlines load on demand from `hanzi-writer-data@2.0.1` on jsDelivr. The guides and tracing examples share vector paths in SVG and PDF; unavailable characters fall back to device fonts. Data attribution and the Arphic Public License are linked below the generator.
+
+The template library includes 12 beginner Chinese themes: numbers, colors, family, body parts, nature, animals, food and drinks, fruit, days and time, directions, school, and everyday actions. Choose **Learning themes** in the Chinese generator or open `/templates#chinese-templates` for word lists and complete A4/Letter PDF sets. Topic downloads bundle their stroke outlines and use vector pinyin, so server-generated files need no external font or data request. Edit `src/chinese-topics.js` to maintain the sets, then run `node scripts/import-chinese-topic-strokes.mjs` when characters change.

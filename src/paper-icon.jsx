@@ -10,6 +10,12 @@ function miniPaper(type) {
         marks += `<circle cx='${x}' cy='${y}' r='.7' fill='currentColor' stroke='none'/>`;
   } else if (type === 'lined') {
     for (const y of [8, 12, 16, 20, 24]) marks += line(6, y, 18, y);
+  } else if (type === 'chinese') {
+    for (const y of [6, 16]) {
+      marks += `<rect x='5' y='${y}' width='14' height='8'/>`;
+      marks += line(12, y, 12, y + 8);
+      marks += `<path d='M8.5 ${y}v8M15.5 ${y}v8M5 ${y + 4}h14' stroke-dasharray='1 1.5'/>`;
+    }
   } else if (type === 'handwriting') {
     for (const y of [6, 17]) {
       marks += line(5, y, 19, y) + line(5, y + 6, 19, y + 6);

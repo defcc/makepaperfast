@@ -1,3 +1,5 @@
+import { chineseTopics, chineseTopicPath, chineseTopicSettings } from './chinese-topics.js';
+
 // Curated search landing pages; arbitrary editor settings remain query parameters.
 export const paperTemplates = {
   '/5mm-graph-paper': {
@@ -79,6 +81,26 @@ export const paperTemplates = {
     faq: [['Does switching from A4 to Letter change the coordinate range?', 'No. The axes remain −10 to 10. The generator fits the drawing to the sheet; print at 100% for the scale shown in your PDF.']],
   },
 };
+
+for (const topic of chineseTopics) {
+  paperTemplates[chineseTopicPath(topic)] = {
+    type: 'chinese', name: `Chinese ${topic.name} Worksheet`, short: topic.name, topic,
+    title: `Chinese ${topic.name} Worksheet – Free Printable PDF`,
+    description: `Practice Chinese ${topic.name.toLowerCase()} characters with pinyin, stroke-order guides, tracing, and HSK levels. Free A4 and US Letter PDFs.`,
+    settings: { size: 'a4', ...chineseTopicSettings(topic) },
+    intro: topic.intro,
+    details: [
+      ['Try a short activity', topic.activity],
+      ['Practice a few characters at a time', 'Start with one page. Read the pinyin, follow the numbered stroke stages, trace the faded characters, then write in the blank cells. Each unique character has one practice row.'],
+      ['Adjust the support', 'Large Tian zi ge squares give beginners room to write. Switch to tracing every box for more guidance, or hide pinyin and stroke guides for a review exercise.'],
+    ],
+    faq: [
+      ['Are these simplified or traditional characters?', 'These topic sets use simplified Chinese. You can replace the text in the generator to practice other characters.'],
+      ['Is every character in this set HSK 1?', 'No. These are everyday learning themes, not HSK exam lists. The label beside each character shows its recognition level in the 2025 HSK 3.0 syllabus; HSK — means it is not listed.'],
+      ['Does the PDF include all the characters?', 'Yes. Each download includes all worksheet pages for this topic. The preview shows the first page. Repeated characters appear once; the word list below shows complete words and meanings.'],
+    ],
+  };
+}
 
 export function templateFor(pathname) {
   return Object.hasOwn(paperTemplates, pathname) ? paperTemplates[pathname] : undefined;

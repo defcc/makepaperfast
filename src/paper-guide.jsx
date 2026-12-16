@@ -91,6 +91,25 @@ const guides = {
       ['How much room should I leave for a hole punch?', 'Measure from the binding edge of an existing refill to just past the holes. Use that distance for the binding-side page margin to keep the ruling clear of the punch. To mark where writing starts, add a left guide under Margin lines.'],
     ],
   },
+  chinese: {
+    heading: 'Chinese worksheet paper for character practice',
+    intro: 'Create printable Chinese handwriting worksheets with your own simplified or traditional characters. Choose a guide grid, add pinyin, and move from tracing to independent writing. Leave the text empty for blank practice paper.',
+    features: [
+      ['Three guide grids', 'Tian zi ge divides each square into four parts. Mi zi ge adds diagonal guides. Plain squares leave more room for independent practice.'],
+      ['Model, trace, and write', 'Progressive practice starts with a dark model and two lighter tracing characters. Tracing mode fills the row with light characters. Writing mode keeps one model and leaves the other cells blank.'],
+      ['Your own characters and pinyin', 'Enter up to 24 unique Chinese characters. Repeated characters appear once, and non-Chinese text is ignored. Pinyin uses the context of your input; check names and words with more than one reading.'],
+      ['HSK levels', <>Each character can display its HSK 3.0 recognition level from the <a className="underline" href="https://download.chinesetest.cn/newhsk-site/Syllabus/H_DG_1110.pdf">2025 official character syllabus</a>. This is the character recognition level, rather than a word level or handwriting requirement. HSK — means the exact character is not listed; the source uses simplified characters.</>],
+      ['Stroke-order guides', <>Show up to eight cumulative writing stages for each character, with the newest stroke highlighted. Guides and tracing characters share the same outlines. Stroke data is from <a className="underline" href="https://github.com/chanind/hanzi-writer-data">Hanzi Writer Data / Make Me a Hanzi</a>, derived from Arphic fonts under the <a className="underline" href="/chinese-stroke-data-license.txt">Arphic Public License</a>.</>],
+      ['Custom page layout', 'Set a worksheet title, choose Large, Medium, Compact, or custom cell size, row gaps, colors, margins, paper size, and orientation. Characters continue onto extra pages automatically.'],
+      ['Print and share', 'Download all pages as a PDF, save the previewed page as an SVG, or share a link with your worksheet settings.'],
+    ],
+    faq: [
+      ['Can I make blank Tian zi ge or Mi zi ge paper?', 'Yes. Open Chinese characters and clear the text. The sheet keeps your selected grid and cell size.'],
+      ['Does it support traditional characters?', 'Yes. Both simplified and traditional characters can be entered. Characters with stroke data use consistent outlines in previews and downloads. Characters without stroke data use the Chinese fonts available on your device.'],
+      ['What happens when my characters do not fit on one page?', 'The generator adds worksheet pages automatically. Use the preview page controls to inspect them. PDF download and printing include every page. Extra pages requested in Paper settings repeat the worksheet sequence.'],
+      ['How should I print the worksheet?', 'Print at 100% or Actual size to preserve cell dimensions. Disable browser headers and footers.'],
+    ],
+  },
   handwriting: {
     heading: 'Printable Handwriting Paper Generator',
     intro: 'Handwriting practice paper uses horizontal guides to mark the baseline and letter height. Make blank practice rows for print or cursive, with room below each baseline for the tails of letters such as g and y.',

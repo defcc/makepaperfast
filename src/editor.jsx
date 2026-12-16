@@ -1,7 +1,8 @@
+import { useChineseStrokes } from './use-chinese-strokes.js';
 import { matchingTemplate } from './music-staves.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PAPER_TYPES, defaultsFor } from './paper-catalog.js';
-import { getDimensions, getMusicLayout, renderSVG, buildPDF } from './paper-engine.js';
+import { getDimensions, getMusicLayout, getChineseLayout, getPageCount, renderSVG, buildPDF } from './paper-engine.js';
 import {
   INKS,
   initialPaper,
@@ -23,11 +24,12 @@ const ZOOM_STEP = 0.25;
 const zoomButton = 'inline-flex size-[27px] items-center justify-center rounded-lg p-[6px] text-[#8b9589] enabled:hover:bg-[#e8ede3] enabled:hover:text-[#394d3d] disabled:opacity-40 max-[901px]:size-[25px] [&_svg]:size-[15px]';
 
 // The PDF's built-in Helvetica covers western text. Use the browser's fallback
-// font for part names in other scripts, preserving the preview's alignment.
+// font for Chinese practice characters and other scripts, preserving preview alignment.
 function renderLabelMask(shape) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  const font = (shape.bold ? 'bold ' : '') + '64px Helvetica, Arial, sans-serif';
+  const fontSize = shape.fontFamily ? 256 : 128;
+  const font = (shape.bold ? 'bold ' : '') + fontSize + 'px ' + (shape.fontFamily || 'Helvetica, Arial, sans-serif');
   ctx.font = font;
   ctx.textAlign = shape.anchor === 'end' ? 'right' : shape.anchor === 'middle' ? 'center' : 'left';
   const align = ctx.textAlign;
@@ -47,11 +49,11 @@ function renderLabelMask(shape) {
       if (pixels[4 * (y * canvas.width + x) + 3] >= 128) mask[y * stride + (x >> 3)] |= 128 >> (x % 8);
     }
   }
-  return { w: canvas.width, h: canvas.height, left, ascent, scale: shape.size / 64,
+  return { w: canvas.width, h: canvas.height, left, ascent, scale: shape.size / fontSize,
     hex: Array.from(mask, byte => byte.toString(16).padStart(2, '0')).join('') };
 }
 
-function download(paper, extension) {
+function download(paper, extension, pageIndex = 0) {
   const suffix =
     paper.type === 'coordinate'
       ? `${paper.quadrants}-range-${paper.xMin}_${paper.axisRange}x${paper.yMin}_${paper.yRange}`
@@ -61,11 +63,12 @@ function download(paper, extension) {
           ? paper.noteStyle
           : `${paper.type === 'calligraphy' ? paper.xHeight : paper.spacing}mm`;
   const blob =
-    extension === 'pdf' ? buildPDF(paper, renderLabelMask) : new Blob([renderSVG(paper)], { type: 'image/svg+xml' });
+    extension === 'pdf' ? buildPDF(paper, renderLabelMask) : new Blob([renderSVG({ ...paper, pageIndex })], { type: 'image/svg+xml' });
   const href = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = href;
-  link.download = `makepaperfast-${paper.type}-${paper.size}-${paper.orientation}-${suffix}.${extension}`;
+  const pageSuffix = extension === 'svg' && paper.type === 'chinese' && getPageCount(paper) > 1 ? `-page-${pageIndex + 1}` : '';
+  link.download = `makepaperfast-${paper.type}-${paper.size}-${paper.orientation}-${suffix}${pageSuffix}.${extension}`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -76,16 +79,28 @@ export function Editor({ url }) {
   const [paper, setPaper] = useState(() => initialPaper(url));
   const routeType = pageType(url.pathname);
   const [zoom, setZoom] = useState(1);
+  const [previewPage, setPreviewPage] = useState(0);
   const [message, setMessage] = useState('');
   const [preparing, setPreparing] = useState(false);
   const timer = useRef();
   const tips = useRef(null);
   const info = PAPER_TYPES[paper.type];
   const dimensions = getDimensions(paper);
-  const exportBlocked = paper.type === 'music' && !getMusicLayout(paper).count;
+  const chinese = paper.type === 'chinese' ? getChineseLayout(paper) : null;
+  const strokeData = useChineseStrokes(chinese?.characters ?? [], Boolean(chinese && paper.chineseStrokeOrder));
+  const renderPaper = useMemo(() => chinese ? { ...paper, chineseStrokes: strokeData.strokes } : paper, [paper, strokeData.strokes]);
+  const pageCount = getPageCount(paper);
+  const activePage = Math.min(previewPage, pageCount - 1);
+  const layoutBlocked = (paper.type === 'music' && !getMusicLayout(paper).count) || Boolean(chinese && (!chinese.rows || !chinese.columns));
+  const exportBlocked = layoutBlocked || strokeData.loading;
   const otherOrientation = paper.orientation === 'landscape' ? 'portrait' : 'landscape';
-  const canRotateToFit = exportBlocked && getMusicLayout({ ...paper, orientation: otherOrientation }).count > 0;
-  const svg = useMemo(() => renderSVG(paper), [paper]);
+  const rotatedChinese = chinese && layoutBlocked ? getChineseLayout({ ...paper, orientation: otherOrientation }) : null;
+  const canRotateToFit = layoutBlocked && (rotatedChinese
+    ? rotatedChinese.rows > 0 && rotatedChinese.columns > 0
+    : getMusicLayout({ ...paper, orientation: otherOrientation }).count > 0);
+  const svg = useMemo(() => renderSVG({ ...renderPaper, pageIndex: activePage }), [renderPaper, activePage]);
+  const chineseSheets = useMemo(() => paper.type === 'chinese' ? Array.from({ length: getChineseLayout(paper).pages }, (_, pageIndex) =>
+    renderSVG({ ...renderPaper, pageIndex }).replace('id="paper-drawing"', `id="chinese-drawing-${pageIndex}"`)) : [], [renderPaper]);
 
   useEffect(() => {
     function restore() {
@@ -98,6 +113,7 @@ export function Editor({ url }) {
       setPaper(next);
       savePreferences(next);
       setZoom(1);
+      setPreviewPage(0);
     }
     restore();
     const onPageShow = (event) => {
@@ -124,6 +140,7 @@ export function Editor({ url }) {
   function update(changes) {
     const next = fitPaper({ ...paper, ...changes });
     setPaper(next);
+    setPreviewPage(0);
     savePreferences(next);
     updateAddress(next);
     if (changes.size || changes.orientation) setZoom(1);
@@ -137,7 +154,8 @@ export function Editor({ url }) {
     setPreparing(true);
     try {
       await new Promise(requestAnimationFrame);
-      download(paper, extension);
+      await document.fonts.ready;
+      download(renderPaper, extension, activePage);
       notify(extension === 'pdf' ? 'PDF downloaded. Print at 100% for the right size.' : 'SVG downloaded.');
     } catch (error) {
       console.error('Paper export failed', error);
@@ -168,9 +186,14 @@ export function Editor({ url }) {
           '--zoom': zoom,
         }}
       >
-        <div><Header {...{ paper, reset, exportPaper, share, preparing, exportBlocked }} />
-          {exportBlocked && <div id="music-fit-warning" role="status" className="flex flex-wrap items-center justify-center gap-x-3 bg-white px-3 py-2 text-[13px] print:hidden">
-            No complete system fits on this page.
+        <div><Header {...{ paper: { ...paper, pageCount }, reset, exportPaper, share, preparing, exportBlocked }} />
+          {strokeData.loading && <div role="status" className="bg-white px-3 py-2 text-center text-xs text-muted print:hidden">Loading stroke order… Download and print will be ready when the guides finish loading.</div>}
+          {strokeData.unavailable.length > 0 && <div role="status" className="bg-white px-3 py-2 text-center text-xs text-muted print:hidden">
+            Stroke data unavailable for {strokeData.unavailable.join('、')}. These characters use a font example.
+            <button type="button" className="ml-2 underline" onClick={strokeData.retry}>Retry stroke data</button>
+          </div>}
+          {layoutBlocked && <div id="music-fit-warning" role="status" className="flex flex-wrap items-center justify-center gap-x-3 bg-white px-3 py-2 text-[13px] print:hidden">
+            {chinese ? 'No complete character row fits on this page.' : 'No complete system fits on this page.'}
             <button type="button" className="font-semibold underline" onClick={() => canRotateToFit
               ? update({ orientation: otherOrientation }) : document.getElementById('dock-page')?.click()}>
               {canRotateToFit ? 'Switch to ' + otherOrientation : 'Adjust paper size or margins'}
@@ -189,20 +212,29 @@ export function Editor({ url }) {
               <div
                 className="relative aspect-(--sheet-ratio) w-full shrink-0 bg-white shadow-[0_2px_4px_#26311d06,0_8px_30px_#26311d06] outline outline-[#27301d0a] [&>svg]:size-full"
                 id="paper-sheet"
+                data-chinese={chinese ? 'true' : undefined}
                 aria-label={info.name + ' preview'}
                 dangerouslySetInnerHTML={{ __html: svg }}
               />
-              {Array.from({ length: paper.pageCount - 1 }, (_, index) => (
+              {chinese && chineseSheets.map((sheet, index) => <div key={index}
+                className="hidden print:block [&>svg]:block" style={{ breakBefore: index ? 'page' : 'auto', width: 'var(--print-width)', height: 'var(--print-height)' }}
+                dangerouslySetInnerHTML={{ __html: sheet }} />)}
+              {Array.from({ length: pageCount - (chinese ? chineseSheets.length : 1) }, (_, index) => (
                 <svg key={index} aria-hidden="true" className="hidden print:block print:break-before-page"
                   viewBox={`0 0 ${dimensions.width} ${dimensions.height}`}
                   style={{ width: 'var(--print-width)', height: 'var(--print-height)' }}>
-                  <use href="#paper-drawing" />
+                  <use href={chinese ? `#chinese-drawing-${index % chineseSheets.length}` : '#paper-drawing'} />
                 </svg>
               ))}
               <div className="flex min-h-[17px] w-full flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-px text-xs leading-[1.4] tracking-[.16px] text-muted tabular-nums max-[901px]:gap-x-2 print:hidden">
                 <span id="paper-spec">
-                  {dimensions.label} · {dimensions.width} × {dimensions.height} mm{paper.pageCount > 1 && ` · ${paper.pageCount} pages`}
+                  {dimensions.label} · {dimensions.width} × {dimensions.height} mm{pageCount > 1 && ` · ${pageCount} pages`}
                 </span>
+                {chinese && pageCount > 1 && <nav aria-label="Worksheet pages" className="flex items-center gap-2">
+                  <button type="button" aria-label="Previous worksheet page" disabled={activePage === 0} onClick={() => setPreviewPage(activePage - 1)} className="px-2 py-1 hover:bg-[#e8ede3]">←</button>
+                  <span>Page {activePage + 1} of {pageCount}</span>
+                  <button type="button" aria-label="Next worksheet page" disabled={activePage === pageCount - 1} onClick={() => setPreviewPage(activePage + 1)} className="px-2 py-1 hover:bg-[#e8ede3]">→</button>
+                </nav>}
                 <span id="preview-note">{previewNote(paper)}</span>
               </div>
             </div>

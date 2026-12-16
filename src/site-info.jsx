@@ -20,6 +20,7 @@ export const infoPages = {
       ['Settings saved in your browser', 'MakePaperFast uses local storage to remember your paper settings and saved colors on this device. You can remove those preferences by clearing the site data for MakePaperFast.com in your browser settings.'],
       ['Downloads and printing', 'The generator creates custom PDF and SVG files in your browser. Template download links request a preset PDF from the website. Downloaded copies stay wherever you save them. Clearing site data does not delete those files.'],
       ['Settings in links', 'As you customize a sheet, its settings become part of the page address. This can include handwriting practice text or a custom music part name. Anyone you give that link to can see those settings. Opening or reloading the address also sends it to the website.'],
+      ['Chinese stroke-order guides', 'When stroke-order guides are enabled, your browser requests the selected characters individually from the jsDelivr CDN using Hanzi Writer Data. The worksheet title and full input text are not sent to that service.'],
       ['Hosting and request logs', 'MakePaperFast runs on Cloudflare. Cloudflare processes requests to deliver the site, and request logs can include the requested URL and technical details used to diagnose errors.'],
     ],
   },
