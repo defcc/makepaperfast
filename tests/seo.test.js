@@ -51,6 +51,9 @@ for (const [path, template] of Object.entries(paperTemplates)) {
   assert.ok(!html.includes('id="editor"'));
   assert.ok(!html.includes('src="/app.js"'));
   assert.ok(html.includes('Customize this template'));
+  const downloadSectionEnd = html.indexOf('</section>', html.indexOf('id="downloads"'));
+  assert.ok(downloadSectionEnd > html.indexOf('Customize this template'), path);
+  assert.ok(!html.slice(0, downloadSectionEnd).includes('<figure'), path);
   const preview = await request(templateFile(path, 'preview.svg'));
   assert.equal(preview.status, 200);
   assert.ok(preview.headers.get('Content-Type').startsWith('image/svg+xml'));
@@ -95,6 +98,68 @@ for (const [path, ruling] of [['/wide-ruled-paper', '11/32 inch (8.73 mm)'], ['/
   const html = await (await request(path)).text();
   assert.ok(html.includes(ruling + ' ruling'), path);
 }
+const dotPath = '/a4-dot-grid-paper';
+assert.equal(templatePaper(dotPath).size, 'a4');
+for (const [size, columns, rows] of [['a4', 36, 54], ['letter', 38, 50]]) {
+  const paper = templatePaper(dotPath, size);
+  assert.equal(paper.dotLayout, 'square');
+  assert.equal(paper.dotSize, 0.4);
+  assert.equal(paper.spacing, 5);
+  assert.equal(paper.margin, 15);
+  const pdf = await (await request(templateFile(dotPath, size + '.pdf'))).text();
+  const dots = [...pdf.matchAll(/^([\d.]+) ([\d.]+) m$/gm)];
+  assert.equal(dots.length, columns * rows);
+  const pitch = 5 * 72 / 25.4;
+  assert.ok(Math.abs(dots[1][1] - dots[0][1] - pitch) < 0.001);
+  assert.ok(Math.abs(dots[0][2] - dots[columns][2] - pitch) < 0.001);
+}
+
+const cornellPath = '/cornell-notes-template';
+const cornellHtml = await (await request(cornellPath)).text();
+assert.ok(cornellHtml.includes('25% cues · 8 mm ruling · 40 mm summary'));
+assert.doesNotMatch(cornellHtml, /\$\s*\d|\b(?:prices?|costs?|calculations)\b/i);
+assert.match(cornellHtml, /<section aria-labelledby="example-heading"[^>]*>[\s\S]*?What can you record in Cornell notes\?[\s\S]*?The water cycle/);
+assert.ok(cornellHtml.includes('How do clouds form?'));
+for (const [size, count] of [['a4', 25], ['letter', 23]]) {
+  const pdf = await (await request(templateFile(cornellPath, size + '.pdf'))).text();
+  assert.deepEqual([...pdf.matchAll(/\(([^()]*)\) Tj/g)].map(m => m[1]),
+    ['Course', 'Topic', 'Date', 'Cues', 'Notes', 'Summary']);
+  // PDF coordinates start at the bottom left. Convert the divider positions to mm.
+  const [header, cue, summary, ...rules] = [...pdf.matchAll(/^([\d.]+) ([\d.]+) m ([\d.]+) ([\d.]+) l S$/gm)]
+    .map(m => m.slice(1).map(pt => Number(pt) * 25.4 / 72));
+  const [left, top, right] = header;
+  assert.ok(Math.abs(cue[0] - left - (right - left) / 4) < 0.001);
+  assert.deepEqual(cue, [cue[0], top, cue[0], summary[1]]);
+  assert.deepEqual(summary, [left, summary[1], right, summary[1]]);
+  assert.ok(Math.abs(summary[1] - left - 40) < 0.001); // Equal left and bottom margins.
+  assert.equal(rules.length, count);
+  rules.forEach(([x, y, end, y2], i) => {
+    assert.ok(x > cue[0] && y > summary[1] && y < top && end === right && y === y2);
+    if (i) assert.ok(Math.abs(rules[i - 1][1] - y - 8) < 0.001);
+  });
+}
+
+const primaryPath = '/primary-writing-paper';
+const primary = templatePaper(primaryPath);
+assert.equal(primary.practiceRuling, 'three');
+assert.equal(primary.practiceText, '');
+assert.equal(primary.baselineColor, '#c56b72');
+const primaryHtml = await (await request(primaryPath)).text();
+assert.ok(primaryHtml.includes('12.7 mm letter height · 6 mm row gap'));
+assert.ok(primaryHtml.includes('Letter placement example'));
+for (const [size, rows] of [['a4', 14], ['letter', 13]]) {
+  const pdf = await (await request(templateFile(primaryPath, size + '.pdf'))).text();
+  const lines = [...pdf.matchAll(/^[\d.]+ ([\d.]+) m [\d.]+ \1 l S$/gm)].map(match => Number(match[1]));
+  assert.equal(lines.length, rows * 3);
+  assert.equal((pdf.match(/^\[[\d. ]+\] 0 d$/gm) || []).length, rows);
+  for (let i = 0; i < lines.length; i += 3) {
+    // Half an inch is 36 PDF points, split equally by the dashed midline.
+    assert.ok(Math.abs(lines[i] - lines[i + 1] - 18) < 0.001);
+    assert.ok(Math.abs(lines[i] - lines[i + 2] - 36) < 0.001);
+    if (i > 0) assert.ok(Math.abs((lines[i - 1] - lines[i]) * 25.4 / 72 - 6) < 0.001);
+  }
+}
+
 const centimeter = templatePaper('/1cm-graph-paper');
 assert.equal(centimeter.spacing, 10);
 assert.equal(centimeter.majorEvery, 0);
@@ -125,6 +190,26 @@ for (const [size, count] of [['letter', 29], ['a4', 31]]) {
 const piano = templatePaper('/blank-piano-sheet-music');
 assert.deepEqual(piano.staves.map(s => s.clef), ['treble', 'bass']);
 assert.ok(getMusicLayout(piano).count > 0);
+const guitarPath = '/blank-guitar-tab';
+const guitarHtml = await (await request(guitarPath)).text();
+assert.ok(guitarHtml.includes('8 TAB rows · 2.5 mm spacing'));
+assert.ok(!guitarHtml.includes('grand-staff systems'));
+for (const size of ['a4', 'letter']) {
+  const paper = templatePaper(guitarPath, size);
+  assert.deepEqual(paper.staves.map(s => [s.clef, s.lines]), [['tab', 6]]);
+  assert.equal(getMusicLayout(paper).count, 8);
+  const pdf = await (await request(templateFile(guitarPath, size + '.pdf'))).text();
+  const labels = [...pdf.matchAll(/\((.)\) Tj/g)].map(m => m[1]).join('');
+  assert.equal(labels, 'TAB'.repeat(8));
+  assert.doesNotMatch(pdf, /^([\d.]+) [\d.]+ m \1 [\d.]+ l S$/m);
+  const lines = [...pdf.matchAll(/^[\d.]+ ([\d.]+) m [\d.]+ \1 l S$/gm)].map(m => Number(m[1]) * 25.4 / 72);
+  assert.equal(lines.length, 48);
+  assert.ok(lines[0] <= getDimensions(paper).height - paper.margin && lines.at(-1) >= paper.margin);
+  for (let i = 1; i < lines.length; i++) {
+    const gap = lines[i - 1] - lines[i];
+    assert.ok(i % 6 === 0 ? gap > 2.5 : Math.abs(gap - 2.5) < 0.001);
+  }
+}
 const plane = templatePaper('/coordinate-plane-10');
 assert.deepEqual([plane.xMin, plane.axisRange, plane.yMin, plane.yRange], [-10, 10, -10, 10]);
 for (const base of ['http://makepaperfast.com', 'http://www.makepaperfast.com', 'https://www.makepaperfast.com']) {

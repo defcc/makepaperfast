@@ -73,6 +73,60 @@ export const paperTemplates = {
       ['Can I print wide ruled paper without the red line?', 'Choose Customize this template, open Margin lines and set the left guide to zero. The blue lines keep their 11/32-inch spacing.'],
     ],
   },
+  '/cornell-notes-template': {
+    type: 'cornell', name: 'Cornell Notes Template', short: 'Cornell notes template',
+    title: 'Cornell Notes Template – Free Printable A4 & US Letter PDF',
+    description: 'Print a Cornell notes template for class with a 25% cue column, 8 mm ruled notes and a 40 mm summary area. Download a free A4 or US Letter PDF.',
+    settings: {
+      size: 'a4', noteHeader: 'course', sectionLabels: true, noteStyle: 'lined', spacing: 8,
+      cueWidth: 25, cueRuling: 'blank', summaryHeight: 40, summaryRuling: 'blank',
+    },
+    intro: 'Print a blank Cornell notes sheet with space for your course, topic and date. Both paper sizes include labeled sections for cues, notes and a summary.',
+    details: [
+      ['Take notes on the right', 'Write one idea per line during class. Leave a little space between ideas so you can add a detail or sketch later.'],
+      ['Turn notes into questions', 'After class, write a question in the left column beside each idea. Cover the notes with a spare sheet and try to answer using only the questions.'],
+      ['Summarize from memory', 'Use the bottom section to connect the main ideas in one or two sentences. Check your summary against the notes and add anything you missed.'],
+    ],
+    faq: [
+      ['Is the water cycle example printed on the sheet?', 'The example appears only on this page. Both PDFs leave the cue column, notes and summary blank for you to fill in.'],
+      ['Can I add lines to the summary area?', 'Yes. Choose Customize this template and set Summary ruling to Lined. You can also change the summary height or widen the cue column for longer questions.'],
+    ],
+  },
+  '/primary-writing-paper': {
+    type: 'handwriting', name: 'Primary Writing Paper', short: 'Primary writing',
+    title: 'Primary Writing Paper – Free Three-Line PDF, A4 & US Letter',
+    description: 'Print free primary writing paper with half-inch rows, a dashed midline and a red baseline. Choose a blank A4 or US Letter PDF for handwriting practice.',
+    settings: {
+      size: 'a4', practiceRuling: 'three', spacing: 12.7, rowGap: 6, lowercaseHeight: 50,
+      midlineStyle: 'dashed', baselineColor: '#c56b72', practiceText: '',
+    },
+    intro: 'Practice tall and short letters on the same row. The solid blue top line and red baseline are half an inch apart. A dashed line halfway between them shows where small letters like o should reach.',
+    details: [
+      ['Start with O and o', 'Draw a capital O from the top line to the red baseline. Next to it, draw a lowercase o between the dashed line and the baseline. Both letters rest on the same line.'],
+      ['Add a tail', 'Write a lowercase p beside the o. Keep its round part the same height as the o and extend the stem into the 6 mm gap below the baseline.'],
+      ['Make a model row', 'Open Practice text in the generator and enter O o p or a short word. The first row shows your example and the remaining rows stay blank for copying.'],
+    ],
+    faq: [
+      ['How do I check the printed letter height?', 'Measure from the solid blue line to the red line in one row. The distance should be 12.7 mm (½ inch), with the dashed line 6.35 mm above the baseline.'],
+      ['Are the example letters on the PDF?', 'Both downloads contain only the writing guides. You can reuse the same sheet for different letters, words or short sentences.'],
+    ],
+  },
+  '/a4-dot-grid-paper': {
+    type: 'dot', name: 'A4 Dot Grid Paper', short: 'A4 dot grid',
+    title: 'A4 Dot Grid Paper – Free Printable 5 mm PDF',
+    description: 'Download A4 dot grid paper with 5 mm spacing, 0.4 mm dots and room for binder holes. Print a weekly planner or journal refill on A4 or US Letter.',
+    settings: { size: 'a4', dotLayout: 'square', spacing: 5, dotSize: 0.4, margin: 15 },
+    intro: 'Make a full week fit across one A4 sheet. The 36 dots across each row give you 35 spaces, enough for seven equal columns. The grid leaves at least 15 mm clear on each edge for binding.',
+    details: [
+      ['Divide the week into seven days', 'Start at the first dot and count five spaces to the right. Draw a divider through the sixth dot, then repeat every five spaces. Each day gets a 25 mm column.'],
+      ['Check the punch position', 'Lay a punched refill over a test print and line up the edges. If the holes reach the dots, increase the margin in the generator before printing more copies.'],
+      ['Measure the grid', 'Measure from the center of the first dot to the center of the eleventh. You should get 50 mm across and 50 mm down when printed at actual size.'],
+    ],
+    faq: [
+      ['How many dots fit on A4?', 'The 210 × 297 mm sheet has 36 columns and 54 rows. Each dot is 0.4 mm in diameter. The preview enlarges the dots for visibility.'],
+      ['What changes on US Letter?', 'The Letter PDF keeps the 5 mm spacing and fits 38 columns and 50 rows. For the same seven-day layout, leave one space free on each side.'],
+    ],
+  },
   '/a5-dot-grid-paper': {
     type: 'dot', name: 'A5 Dot Grid Paper', short: 'A5 dot grid',
     title: 'A5 Dot Grid Paper – Free 5mm Printable PDF',
@@ -85,6 +139,22 @@ export const paperTemplates = {
       ['Print at the correct size', 'For a direct A5 print, choose A5 in the printer and use Actual Size. If printing on a larger sheet, keep 100% scale and trim to 148 × 210 mm.'],
     ],
     faq: [['Can I make the dots darker or further apart?', 'Yes. Change Dot color, Dot diameter, or Dot spacing in the editor. A 6 mm or 7 mm spacing leaves more room for larger handwriting.']],
+  },
+  '/blank-guitar-tab': {
+    type: 'music', name: 'Blank Guitar TAB', short: 'Guitar TAB',
+    title: 'Blank Guitar TAB – Free Printable Six-String PDF',
+    description: 'Print blank guitar tablature on A4 or US Letter. Each PDF has eight six-line TAB systems with 2.5 mm spacing and no bar lines.',
+    settings: { size: 'a4', musicTemplate: 'guitar', staffCount: 8, staffSpacing: 2.5, measures: 0, color: '#000000' },
+    intro: 'Write a fingerpicking pattern one string at a time. In standard tuning, the top line is the high E string and the bottom line is the low E. Each of the eight rows starts with TAB and leaves the rhythm up to you.',
+    details: [
+      ['Start with the bass part', 'Play just the notes you pick with your thumb. Write each fret number on its string, using 0 for an open string. Leave a little space between bass notes for the melody.'],
+      ['Add the melody', 'Stack two numbers vertically when you pluck the strings together. Place a melody note to the right of the bass note if it comes later. Add beat counts above the lines to remember the timing.'],
+      ['Mark your own measures', 'The printable sheets have no bar lines. Draw a bar where each measure ends, or set Measures per system in the generator to divide every row evenly.'],
+    ],
+    faq: [
+      ['Does the fingering example appear on the PDF?', 'Both downloads leave all six strings blank. The example on this page shows how to combine a bass note with a melody.'],
+      ['Can I use this sheet for drop D?', 'Yes. Write D beside the bottom line to remind yourself that the open sixth string is tuned down to D. The other five lines stay the same.'],
+    ],
   },
   '/blank-piano-sheet-music': {
     type: 'music', name: 'Blank Piano Sheet Music', short: 'Piano manuscript',

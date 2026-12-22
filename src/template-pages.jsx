@@ -23,7 +23,7 @@ function TemplateHeader() {
 }
 
 function Preview({ path, template, compact = false }) {
-  const fullSheet = template.type === 'coordinate' || template.type === 'chinese';
+  const fullSheet = ['coordinate', 'chinese', 'cornell'].includes(template.type);
   return <div className={'relative flex justify-center overflow-hidden rounded-2xl bg-[#e9ede5] ' + (compact ? 'h-80 items-start px-5 pt-5' : 'min-h-[380px] items-center px-8 py-10 sm:min-h-[590px] sm:px-14')}>
     <img src={templateFile(path, 'preview.svg') + '?v=3'} alt={template.name + ' printable sheet preview'}
       width={PAPER_SIZES[template.settings.size].width} height={PAPER_SIZES[template.settings.size].height}
@@ -70,14 +70,95 @@ export function TemplateIndex() {
   </main></>;
 }
 
+function ExampleSection({ title, description, children }) {
+  return <section aria-labelledby="example-heading" className="mt-14 grid items-start gap-6 border-t border-[#dfe5d8] pt-10 lg:grid-cols-[1fr_1.7fr] lg:gap-12">
+    <div>
+      <h2 id="example-heading" className="text-2xl font-semibold tracking-tight">{title}</h2>
+      <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted">{description}</div>
+    </div>
+    {children}
+  </section>;
+}
+
+function CornellExample() {
+  return <figure className="overflow-hidden rounded-xl border border-[#c9d3c3] bg-white text-sm leading-relaxed">
+    <figcaption className="bg-[#e9ede5] px-3 py-3 font-semibold text-[#344832] sm:px-5">Science notes · The water cycle</figcaption>
+    <table className="w-full table-fixed text-left">
+      <thead className="text-xs text-[#52634b]">
+        <tr>
+          <th scope="col" className="w-1/3 bg-[#fafbf8] p-3 sm:w-1/4 sm:px-5">Cues</th>
+          <th scope="col" className="border-l border-[#c9d3c3] p-3 sm:px-5">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          ['Why do puddles dry up?', 'Water evaporates from the puddle and enters the air as water vapor.'],
+          ['How do clouds form?', 'As moist air cools, water vapor condenses into tiny droplets that form clouds.'],
+        ].map(([cue, note]) => <tr key={cue} className="border-t border-[#e2e7dd] align-top">
+          <th scope="row" className="bg-[#fafbf8] p-3 font-medium sm:px-5">{cue}</th>
+          <td className="border-l border-[#c9d3c3] p-3 sm:px-5">{note}</td>
+        </tr>)}
+      </tbody>
+    </table>
+    <div className="border-t border-[#c9d3c3] p-3 sm:px-5">
+      <p className="mb-1 text-xs font-semibold text-[#52634b]">Summary</p>
+      <p>Water moves from the ground into the air, forms clouds and falls back to Earth as rain or snow.</p>
+    </div>
+  </figure>;
+}
+
+function PrimaryWritingExample() {
+  return <figure>
+    <svg viewBox="0 0 340 100" className="w-full max-w-sm" role="img"
+      aria-label="Capital O reaches the top line. Lowercase o and p reach the dashed midline. The stem of p extends below the baseline.">
+      <path d="M2 14H226" stroke="#6083ad" />
+      <path d="M2 44H226" stroke="#6083ad" strokeDasharray="6 4" />
+      <path d="M2 74H226" stroke="#bb525e" />
+      <g fill="none" stroke="#344832" strokeWidth="3.5" strokeLinecap="round">
+        <ellipse cx="48" cy="44" rx="23" ry="30" />
+        <ellipse cx="113" cy="59" rx="14" ry="15" />
+        <path d="M161 44V94" />
+        <ellipse cx="175" cy="59" rx="14" ry="15" />
+      </g>
+      <g fontSize="13" fill="#425a3d">
+        <text x="238" y="18">Top line</text>
+        <text x="238" y="48">Midline</text>
+        <text x="238" y="78">Baseline</text>
+      </g>
+    </svg>
+    <figcaption className="mt-1 text-xs text-muted">Letter placement example · Both PDFs have blank rows.</figcaption>
+  </figure>;
+}
+
+function GuitarTabExample() {
+  return <figure className="max-w-sm">
+    <svg viewBox="0 0 320 104" className="w-full" role="img"
+      aria-label="Pluck both open E strings together, then play the open G string, the first fret on B and the third fret on high E.">
+      {['High E', 'B', 'G', 'D', 'A', 'Low E'].map((label, i) =>
+        <g key={label} transform={`translate(0 ${12 + i * 16})`}>
+          <text x="44" y="4" textAnchor="end" fontSize="12" fill="#425a3d">{label}</text>
+          <path d="M54 0H318" stroke="#829378" />
+        </g>)}
+      {[[90, 12, 0], [90, 92, 0], [154, 44, 0], [218, 28, 1], [282, 12, 3]].map(([x, y, fret]) =>
+        <text key={x + '-' + y} x={x} y={y + 5} textAnchor="middle" fontSize="15" fontWeight="bold"
+          fill="#344832" stroke="white" strokeWidth="5" paintOrder="stroke">{fret}</text>)}
+    </svg>
+    <figcaption className="mt-2 text-xs leading-relaxed text-muted">Play both open E strings together, then pick open G, fret 1 on B and fret 3 on high E.</figcaption>
+  </figure>;
+}
+
 export function TemplatePage({ path }) {
   const template = templateFor(path);
   const paper = templatePaper(path);
   const sizes = templateSizes(template);
   const related = Object.entries(paperTemplates).filter(([p]) => p !== path).sort(([, a], [, b]) => Number(b.type === template.type) - Number(a.type === template.type)).slice(0, 3);
-  const specification = template.type === 'music' ? `${getMusicLayout(paper).count} grand-staff systems`
+  const specification = template.settings.musicTemplate === 'guitar'
+    ? `${getMusicLayout(paper).count} TAB rows · ${paper.staffSpacing} mm spacing`
+    : template.type === 'music' ? `${getMusicLayout(paper).count} grand-staff systems`
     : template.type === 'chinese' ? `${getChineseLayout(paper).characters.length} characters · Large Tian zi ge`
     : template.type === 'coordinate' ? 'Both axes: −10 to 10'
+    : template.type === 'cornell' ? `${paper.cueWidth}% cues · ${paper.spacing} mm ruling · ${paper.summaryHeight} mm summary`
+    : template.type === 'handwriting' ? `${paper.spacing} mm letter height · ${paper.rowGap} mm row gap`
     : template.type === 'lined' ? (paper.spacingUnit === 'in'
       ? `${spacingText(paper.spacing, 'in')} inch (${paper.spacing.toFixed(2)} mm) ruling`
       : `${paper.spacing} mm ruling`)
@@ -106,6 +187,19 @@ export function TemplatePage({ path }) {
         <div className="mt-7 border-t border-[#dfe5d8] pt-5"><a href={customizeTemplate(path)} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#425a3d] hover:underline">Customize this template <span aria-hidden="true">↗</span></a><p className="text-xs leading-relaxed text-muted">Opens the generator with this template’s settings.</p></div>
       </section>
     </div>
+    {path === '/cornell-notes-template' && <ExampleSection title="What can you record in Cornell notes?" description={<>
+      <p><strong>Class lectures.</strong> Pair a question from class with the explanation your teacher gave.</p>
+      <p><strong>Reading notes.</strong> Write a chapter’s main claim beside a passage that supports it.</p>
+      <p><strong>Study sessions.</strong> List questions you missed, add the answers and summarize what you learned.</p>
+    </>}>
+      <CornellExample />
+    </ExampleSection>}
+    {path === '/primary-writing-paper' && <ExampleSection title="Where do the letters sit?" description="Compare the height of O and o, then follow the stem of p below the baseline.">
+      <PrimaryWritingExample />
+    </ExampleSection>}
+    {path === '/blank-guitar-tab' && <ExampleSection title="How to read a picking pattern" description="Read from left to right. Each number gives the fret to play on that string. A zero means to play the open string.">
+      <GuitarTabExample />
+    </ExampleSection>}
     {template.topic && <section className="mt-12" aria-labelledby="word-list-heading">
       <h2 id="word-list-heading" className="text-2xl font-semibold tracking-tight">Words to practice · <span lang="zh-Hans">{template.topic.chinese}</span></h2>
       <p className="mt-3 text-sm text-muted">Read each complete word aloud. The worksheet gives each unique character its own practice row.</p>
